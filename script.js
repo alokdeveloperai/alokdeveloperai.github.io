@@ -1,10 +1,12 @@
-import { startTournament } from './js/public.js';
-
 const tabs = Array.from(document.querySelectorAll('.sport-tab'));
 const panels = Array.from(document.querySelectorAll('.sport-panel'));
+const teamLinks = Array.from(document.querySelectorAll('.team-card'));
+const rosterColumns = Array.from(document.querySelectorAll('.roster-col'));
 const resetFilter = document.querySelector('.roster-reset');
 const navToggle = document.querySelector('.nav-toggle');
 const masthead = document.querySelector('.masthead');
+const dateButtons = Array.from(document.querySelectorAll('.date-options button'));
+const selectedDate = document.querySelector('#selected-date');
 let selectedTeam = '';
 
 function selectSport(tab, moveFocus = false) {
@@ -41,24 +43,33 @@ tabs.forEach((tab, index) => {
   });
 });
 
-export function filterTeam(team) {
+function filterTeam(team) {
   selectedTeam = team;
-  document.querySelectorAll('.roster-col').forEach(column => {
-    const matches = !team || column.dataset.team === team;
+  rosterColumns.forEach(column => {
+    const matches = !team || column.classList.contains(`roster-${team}`);
     column.classList.toggle('is-muted', Boolean(team) && !matches);
     column.classList.toggle('is-highlighted', Boolean(team) && matches);
   });
   resetFilter.hidden = !team;
 }
 
-document.querySelector('.teams-grid').addEventListener('click', event => {
-  const link = event.target.closest('.team-card');
-  if (link) filterTeam(link.dataset.team);
+teamLinks.forEach(link => {
+  link.addEventListener('click', () => filterTeam(link.dataset.team));
 });
 
 resetFilter.addEventListener('click', () => {
   filterTeam('');
-  document.querySelector('.team-card')?.focus();
+  teamLinks[0].focus();
+});
+
+document.querySelectorAll('.player-name').forEach(name => {
+  const words = name.textContent.replace(/^[&\s]+/, '').trim().split(/\s+/).filter(Boolean);
+  const initials = words.slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  const avatar = document.createElement('span');
+  avatar.className = 'player-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.textContent = initials;
+  name.before(avatar);
 });
 
 function setNavigationOpen(isOpen) {
@@ -93,6 +104,44 @@ window.addEventListener('resize', () => {
   }
 });
 
+dateButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const day = Number(button.dataset.day);
+    const date = new Date(2026, 11, day);
+    dateButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    selectedDate.textContent = new Intl.DateTimeFormat('en', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(date);
+  });
+});
+
+const countdownValue = document.querySelector('#countdown-value');
+const countdownLabel = document.querySelector('#countdown-label');
+const today = new Date();
+const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+const firstDayUtc = Date.UTC(2026, 11, 14);
+const daysUntilStart = Math.round((firstDayUtc - todayUtc) / 86400000);
+
+if (daysUntilStart > 1) {
+  countdownValue.textContent = daysUntilStart;
+  countdownLabel.textContent = 'days until play';
+} else if (daysUntilStart === 1) {
+  countdownValue.textContent = '1';
+  countdownLabel.textContent = 'day until play';
+} else if (daysUntilStart === 0) {
+  countdownValue.textContent = 'Today';
+  countdownLabel.textContent = 'the tournament begins';
+} else if (daysUntilStart >= -5) {
+  countdownValue.textContent = 'On';
+  countdownLabel.textContent = 'tournament week';
+} else {
+  countdownValue.textContent = '03';
+  countdownLabel.textContent = 'season complete';
+}
+
 const standings = document.querySelector('.standings');
 standings.classList.add('is-animated');
 if ('IntersectionObserver' in window) {
@@ -106,5 +155,3 @@ if ('IntersectionObserver' in window) {
 } else {
   standings.classList.add('is-visible');
 }
-
-startTournament(filterTeam);
