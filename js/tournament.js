@@ -57,8 +57,12 @@ export const statusLabel = {
 export function scoreLabel(code, result, side) {
   const value = result.details[side];
   if (code === 'cricket') return `${value.runs}/${value.wickets} · ${value.overs}.${value.balls} ov`;
-  if (code === 'tt') return `${result[`score_${side}`]} games · ${result.details.games.map(game => game[side]).join(', ')}`;
-  return code === 'carrom' ? `${value} coins` : String(result[`score_${side}`]);
+  if (code === 'tt') {
+    const games = result[`score_${side}`];
+    return `${games} ${games === 1 ? 'game' : 'games'} · ${result.details.games.map(game => game[side]).join(', ')}`;
+  }
+  if (code === 'carrom') return `${value} coins${result.details.coin_basis === 'remaining' ? ' remaining' : ''}`;
+  return String(result[`score_${side}`]);
 }
 
 export function dateLabel(day, options = { dateStyle: 'full' }) {

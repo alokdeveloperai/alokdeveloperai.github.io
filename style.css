@@ -1698,6 +1698,7 @@ td.pb-stat.is-sorted { color: var(--ink); font-size: 18px; }
 .pool-head span { color: rgba(247, 237, 214, .75); font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .pool-table thead th { height: 38px; border-bottom-width: 1.5px; }
 .pool-table .pb-stat { width: 52px; }
+.player-board .pb-difference { width: 76px; white-space: normal; }
 .pool-table .pb-row:last-child { border-bottom: 0; }
 .pool-level { margin-left: .5rem; padding: 2px 6px; border: 1px solid var(--rule); color: var(--ink-soft); font: 700 10px var(--mono); letter-spacing: .06em; }
 .pool-level.is-strong { border-color: var(--ink); color: var(--ink); }
@@ -1727,6 +1728,7 @@ td.pb-stat.is-sorted { color: var(--ink); font-size: 18px; }
 @media (max-width: 1000px) { .pool-board { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .pool-table .pb-stat { width: 34px; }
+  .player-board .pb-difference { width: 58px; }
   .pool-level { margin-left: .35rem; padding: 1px 4px; }
 }
 

@@ -14,9 +14,9 @@ Open `/admin/` and sign in with your invited email and password. Open **More too
 
 Create sessions for named schedule blocks, lunch or tea. In **Fixtures**, enter the sport, unique match code, stage, pool where applicable, date and time. Fill each side from a direct entry, previous winner or loser, pool rank, or manually confirmed participant. A fixture can be published with undecided participants and dates. To start a match, choose **In Progress** and save.
 
-Under **Results**, select a match, enter scores and use **Preview result**. Check the calculated outcome, then confirm. For Cricket, an official outcome override requires an explanation. To advance one side from a draw, record the agreed side and provide an audit reason. The pool score remains a draw.
+Under **Results**, select a match, enter its score or outcome, and choose **Publish result**. For Carrom, enter the remaining coins on each side, excluding the Queen. The side with fewer coins wins. Equal counts reveal a coin tie-break selector. For Table Tennis, enter the game scores. The next game appears only if needed. Cricket has an optional official outcome selector.
 
-For a correction, edit the scores, enter the reason, preview and publish. If it changes a participant in a started or completed match, resolve those fixtures first. In **Results**, use **Reopen match** with a reason to withdraw that result and return the match to Scheduled. When there are multiple dependent matches, reopen the deepest affected match first. Confirm corrected results in progression order.
+To correct a result, edit the score and choose **Save correction**. To withdraw a result, choose **Reopen match**. If a correction would change participants in a started or completed downstream match, reopen those dependent matches first, starting with the deepest. When a draw leaves bracket placement undecided, set the agreed participants in **Fixtures**.
 
 ## Points and audit history
 

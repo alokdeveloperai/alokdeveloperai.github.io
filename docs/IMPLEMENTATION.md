@@ -5,5 +5,6 @@
 - Every imported match starts Scheduled. Lunch and Tea labels are preserved. The source gives the session labels without clock times.
 - Anusha Yadav is paired with Pankaj Patel for Carrom fixtures M01 and M07.
 - The admin dashboard uses the homepage CSS and offers fixture filters by date, sport and status, a schedule overview, roster management and result previews.
-- The homepage fixture cards refresh from published Supabase data. The bundled leaderboard and roster content follow the source homepage.
+- The homepage fixtures, team totals and pool standings refresh from published Supabase data. The roster layout follows the source homepage.
+- Carrom and Table Tennis player standings show wins and cumulative signed margins in coins and game points, respectively.
 - The branch contains the preview implementation. Deployment and a hosted Season 3 import are separate steps.

@@ -19,7 +19,7 @@ let lookup;
 const primarySections = ['overview', 'matches', 'results', 'teams', 'players'];
 const sectionHelp = {
   matches: 'Schedule a match, assign participants, or change its status.',
-  results: 'Choose a match, enter the outcome, and preview it before publishing.',
+  results: 'Choose a match, enter the score or outcome, and publish it.',
   players: 'Add an organizer-approved player or edit an existing player’s name.',
   entries: 'Build individual entries, doubles pairings, or cricket squads.',
   team_members: 'Assign players to their teams.',
@@ -272,9 +272,6 @@ function renderRuleOptions(form, row, base) {
       addField(group, pick('allow_draw', 'Allow draws', [['true', 'Yes'], ['false', 'No']], true),
         options.allow_draw === undefined ? null : String(options.allow_draw));
     }
-    if (code === 'carrom') {
-      addField(group, number('max_minutes', 'Maximum minutes', 1, { max: 60, optional: true }), options.max_minutes);
-    }
     if (code === 'cricket') {
       addField(group, number('max_overs', 'Maximum overs', 1, { optional: true }), options.max_overs);
       addField(group, number('max_wickets', 'Maximum wickets', 1, { optional: true }), options.max_wickets);
@@ -314,7 +311,7 @@ function readEntityForm(entity, form, row) {
     if (!row || !unchanged || row.team_id !== values.team_id) values.members = members;
   }
   if (entity === 'scoring_rules') {
-    values.options = Object.fromEntries(['max_minutes', 'max_overs', 'max_wickets', 'best_of', 'win_by'].filter(key => inputs[key] != null)
+    values.options = Object.fromEntries(['max_overs', 'max_wickets', 'best_of', 'win_by'].filter(key => inputs[key] != null)
       .map(key => [key, inputs[key]]));
     if (inputs.allow_draw) values.options.allow_draw = inputs.allow_draw === 'true';
     if (inputs.cap_mode === 'none') values.options.point_cap = null;
@@ -389,48 +386,97 @@ function manage(entity, row) {
   return form;
 }
 
+function tableTennisScores(form, row, existing) {
+  const rules = data.scoring_rules.filter(rule => rule.sport_id === row.sport_id);
+  const base = rules.find(rule => rule.stage === 'all')?.options;
+  const stage = rules.find(rule => rule.stage === row.stage)?.options;
+  const bestOf = row.stage === 'final' ? 3 : stage?.best_of ?? base?.best_of ?? 1;
+  const winsNeeded = (bestOf + 1) / 2;
+  const scores = element('section', 'tt-scorecard');
+  if (bestOf > 1) scores.append(element('p', 'help-text', `Best of ${bestOf}. Enter one game at a time.`));
+  const games = Array.from({ length: bestOf }, (_, i) => {
+    const group = element('fieldset', 'tt-game');
+    group.append(element('legend', '', bestOf === 1 ? 'Final score' : `Game ${i + 1}`));
+    const saved = existing?.details.games?.[i];
+    const left = addField(group, number('a', 'Side A points', 0), saved?.a);
+    const right = addField(group, number('b', 'Side B points', 0), saved?.b);
+    scores.append(group);
+    return { group, left, right };
+  });
+
+  function updateGames() {
+    let leftWins = 0;
+    let rightWins = 0;
+    let previousComplete = true;
+    for (const { group, left, right } of games) {
+      const show = previousComplete && Math.max(leftWins, rightWins) < winsNeeded;
+      group.hidden = !show;
+      group.disabled = !show;
+      previousComplete = show && left.value !== '' && right.value !== '' && left.valueAsNumber !== right.valueAsNumber;
+      if (previousComplete) {
+        if (left.valueAsNumber > right.valueAsNumber) leftWins += 1;
+        else rightWins += 1;
+      }
+    }
+  }
+  scores.addEventListener('input', updateGames);
+  updateGames();
+  form.append(scores);
+
+  return () => games.filter(game => !game.group.hidden).map(({ left, right }) => ({
+    a: left.valueAsNumber,
+    b: right.valueAsNumber
+  }));
+}
+
 function renderResult(row) {
   if (!row) return element('p', '', 'Select a scheduled, started or completed match.');
   const existing = data.match_results.find(result => result.match_id === row.id);
   const code = lookup.sports.get(row.sport_id).code;
   const names = (lookup.slots.get(row.id) || []).map(lookup.slotName);
-  const form = element('form', 'admin-form');
+  const form = element('form', 'admin-form score-form');
   const grid = element('div', 'admin-fields');
-  const preview = element('p', 'result-preview');
-  preview.setAttribute('aria-live', 'polite');
   const participants = element('div', 'result-participants');
   for (const [i, name] of names.entries()) {
     const side = element('p', 'participant', i === 0 ? 'Side A' : 'Side B');
     side.append(element('strong', '', name || 'To be decided'));
     participants.append(side);
   }
-  form.append(participants, grid);
-  let games;
+  form.append(participants);
+  if (existing) {
+    const outcome = existing.winner_side ? `${names[existing.winner_side - 1]} won` : 'Draw';
+    form.append(element('p', 'result-preview',
+      `${outcome} · ${scoreLabel(code, existing, 'a')} / ${scoreLabel(code, existing, 'b')}`));
+  }
+
+  let collectGames;
+  if (code === 'tt') {
+    collectGames = tableTennisScores(form, row, existing);
+  } else {
+    form.append(grid);
+  }
   if (code === 'chess') {
-    addField(grid, pick('outcome', 'Chess outcome', [['side_a', 'Side A wins'], ['side_b', 'Side B wins'],
+    addField(grid, pick('outcome', 'Outcome', [['side_a', 'Side A wins'], ['side_b', 'Side B wins'],
       ...(['pool', 'league'].includes(row.stage) ? [['draw', 'Draw']] : [])]), existing?.details.outcome);
   }
   if (code === 'carrom') {
-    for (const side of ['a', 'b']) addField(grid, number(side, `Side ${side.toUpperCase()} coins`, 0), existing?.details[side]);
-    const rules = data.scoring_rules.filter(rule => rule.sport_id === row.sport_id);
-    const max = rules.find(rule => rule.stage === row.stage)?.options?.max_minutes
-      ?? rules.find(rule => rule.stage === 'all')?.options?.max_minutes ?? 15;
-    addField(grid, number('minutes', 'Duration in minutes', 1, { max }), existing?.details.minutes);
-  }
-  if (code === 'tt') {
-    games = element('div', 'admin-fields');
-    const addGame = (score = {}) => {
-      const group = element('fieldset');
-      group.append(element('legend', '', 'Game'));
-      addField(group, number('a', 'Side A points', 0), score.a);
-      addField(group, number('b', 'Side B points', 0), score.b);
-      group.append(button('Remove game', () => {
-        if (games.children.length > 1) group.remove();
-      }));
-      games.append(group);
-    };
-    grid.append(games, button('Add game', () => addGame()));
-    for (const game of existing?.details.games || [{}]) addGame(game);
+    const remaining = existing?.details.coin_basis === 'remaining' ? existing.details : null;
+    const guidance = existing && !remaining
+      ? 'This result used the previous scoring format. Enter the remaining coins to save a correction.'
+      : 'Enter coins remaining on each side, excluding the Queen. Fewer coins wins.';
+    form.insertBefore(element('p', 'help-text', guidance), grid);
+    const coinInputs = ['a', 'b'].map(side => addField(grid,
+      number(side, `Side ${side.toUpperCase()} coins remaining`, 0, { max: 9 }), remaining?.[side]));
+    const tieBreaker = addField(grid, pick('tie_break_winner', 'Coin tie-break winner',
+      [['a', 'Side A'], ['b', 'Side B']], true), remaining?.tie_break_winner);
+    function showTieBreaker() {
+      const equal = coinInputs.every(input => input.value !== '') && coinInputs[0].valueAsNumber === coinInputs[1].valueAsNumber;
+      tieBreaker.closest('label').hidden = !equal;
+      tieBreaker.disabled = !equal;
+      if (!equal) tieBreaker.value = '';
+    }
+    coinInputs.forEach(input => input.addEventListener('input', showTieBreaker));
+    showTieBreaker();
   }
   if (code === 'cricket') {
     for (const side of ['a', 'b']) {
@@ -442,68 +488,55 @@ function renderResult(row) {
       }
       grid.append(group);
     }
-    addField(grid, pick('outcome', 'Official result override', [['side_a', 'Side A wins'], ['side_b', 'Side B wins'], ['draw', 'Draw']], true),
+    const cricketOverride = element('details', 'form-options');
+    cricketOverride.append(element('summary', '', 'Official outcome'));
+    addField(cricketOverride, pick('outcome', 'Outcome', [['side_a', 'Side A wins'], ['side_b', 'Side B wins'], ['draw', 'Draw']], true),
       existing?.details.outcome);
-    addField(grid, field('note', 'Official result explanation', 'textarea', { optional: true }), existing?.details.note);
+    cricketOverride.open = existing?.details.method === 'official';
+    form.append(cricketOverride);
   }
-  if (code !== 'tt') addField(grid, pick('advancement', 'Advancement side for a drawn match', [['1', 'Side A'], ['2', 'Side B']], true),
-    existing?.winner_side === null ? existing.advancement_side : null);
-  addField(grid, reason('Audit reason for a correction or manual advancement'));
-  const confirm = button(existing ? 'Publish correction' : 'Confirm and publish', null, 'submit');
-  confirm.disabled = true;
-  let reviewed = null;
 
-  function payload() {
+  function details() {
+    if (code === 'tt') return { games: collectGames() };
     const input = valuesOf(form);
-    let details;
-    if (code === 'chess') details = { outcome: input.outcome };
-    if (code === 'carrom') details = { a: input.a, b: input.b, minutes: input.minutes };
-    if (code === 'tt') details = { games: [...games.children].map(valuesOf) };
-    if (code === 'cricket') {
-      details = Object.fromEntries(['a', 'b'].map(side => [side, Object.fromEntries(['runs', 'wickets', 'overs', 'balls']
-        .map(key => [key, input[`${side}_${key}`]]))]));
-      if (input.outcome) Object.assign(details, { method: 'official', outcome: input.outcome, note: input.note });
+    if (code === 'chess') return { outcome: input.outcome };
+    if (code === 'carrom') return { a: input.a, b: input.b, ...(input.tie_break_winner ? { tie_break_winner: input.tie_break_winner } : {}) };
+    const scores = Object.fromEntries(['a', 'b'].map(side => [side, Object.fromEntries(['runs', 'wickets', 'overs', 'balls']
+      .map(key => [key, input[`${side}_${key}`]]))]));
+    if (input.outcome) {
+      Object.assign(scores, { method: 'official', outcome: input.outcome });
+      if (existing?.details.note) scores.note = existing.details.note;
     }
-    return { p_match: row.id, p_details: details, p_advancement: input.advancement ? Number(input.advancement) : null };
+    return scores;
   }
 
-  const controls = element('div', 'tournament-controls');
-  controls.append(button('Preview result', () => {
-    if (!form.reportValidity()) return;
-    run(async () => {
-      const candidate = payload();
-      const outcome = await read(client.rpc('mpl_preview_result', { p_season: data.season.id, ...candidate }));
-      reviewed = JSON.stringify(candidate);
-      const winner = outcome.winner_side;
-      preview.textContent = `${winner ? `${names[winner - 1]} wins` : 'Draw'} · ${scoreLabel(code, outcome, 'a')} / ${scoreLabel(code, outcome, 'b')}`;
-      confirm.disabled = JSON.stringify(payload()) !== reviewed;
-    });
-  }), confirm);
+  const controls = element('div', 'tournament-controls form-actions');
+  const confirm = button(existing ? 'Save correction' : 'Publish result', null, 'submit');
+  controls.append(confirm);
   if (['in_progress', 'completed'].includes(row.status)) {
-    controls.append(button('Reopen match', () => run(async () => {
-      const why = form.elements.audit_reason.value.trim();
-      if (!why) throw new Error('Enter an audit reason before reopening this match.');
+    const reopen = button('Reopen match', () => {
       if (!window.confirm(`Reopen ${row.code} and withdraw its result, if present?`)) return;
-      await mutation('mpl_reopen_match', { p_match: row.id, p_reason: why });
-      await load();
-      status.textContent = 'Match reopened.';
-    })));
+      run(async () => {
+        await mutation('mpl_reopen_match', { p_match: row.id, p_reason: null });
+        await load();
+      }, row.status === 'completed' ? 'Match reopened and its result withdrawn.' : 'Match reopened.');
+    });
+    reopen.className = 'text-button';
+    controls.append(reopen);
   }
-  form.append(element('p', 'help-text', 'Preview the result to enable publishing.'), preview, controls);
-  form.addEventListener('input', event => {
-    if (event.target.name !== 'audit_reason') {
-      confirm.disabled = true;
-      preview.textContent = '';
-    }
-  });
+  form.append(controls);
   form.addEventListener('submit', event => {
     event.preventDefault();
     run(async () => {
-      const candidate = payload();
-      if (JSON.stringify(candidate) !== reviewed) throw new Error('Preview the current scores before publishing.');
-      await mutation('mpl_confirm_result', { ...candidate, p_reason: form.elements.audit_reason.value || null });
-      await load();
-    }, 'Result published.');
+      const score = details();
+      confirm.disabled = true;
+      try {
+        await mutation('mpl_confirm_result', { p_match: row.id, p_details: score });
+        await load();
+      } finally {
+        confirm.disabled = false;
+      }
+    }, data.season.published ? 'Result published.' : 'Result saved to the draft season.');
   });
   return form;
 }

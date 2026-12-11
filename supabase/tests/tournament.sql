@@ -127,18 +127,22 @@ begin
   perform pg_temp.save('pool_entries','{"manual_rank":1}',pool_a,'Recorded playoff qualification');
   perform pg_temp.require((select resolved_entry_id = ch[1] from public.match_slots where match_id = qualifier and side = 1), 'Confirmed pool qualifier advances');
   perform pg_temp.confirm(f1,draw_match,'Recorded tiebreak',1::smallint);
+  rev_before := pg_temp.rev();
+  perform pg_temp.confirm(f1,draw_match);
+  perform pg_temp.require(pg_temp.rev()=rev_before,'Saving an unchanged draw preserves any prior placement');
   perform pg_temp.confirm(f2,win_a);
   perform pg_temp.require((select resolved_entry_id = ch[2] from public.match_slots where match_id = loser_match and side = 1), 'Loser progresses');
   perform pg_temp.require((select resolved_entry_id = ch[1] from public.match_slots where match_id = final and side = 1), 'Winner progresses');
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',final,draw_match),'Chess draws are allowed only in pool and league');
-  perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',f1,win_b),'A reason is required');
   perform pg_temp.save('matches','{"status":"in_progress"}',final);
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L,''Score sheet correction'')',f1,win_b),'Resolve started or completed downstream match CH09');
   perform pg_temp.require((select winner_side is null from public.match_results where match_id = f1), 'Blocked correction rolls back');
   perform pg_temp.confirm(final,win_a);
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L,''Score sheet correction'')',f1,win_b),'Resolve started or completed downstream match CH09');
-  perform public.mpl_reopen_match(s,pg_temp.rev(),final,'Void dependent match to correct pool score');
-  perform pg_temp.confirm(f1,win_b,'Score sheet correction');
+  perform public.mpl_reopen_match(s,pg_temp.rev(),final,null);
+  perform pg_temp.require((select reason='Match reopened' from public.audit_logs
+    where entity_id=final and action='match.reopen'),'Reopen generates an audit reason');
+  perform pg_temp.confirm(f1,win_b);
   perform pg_temp.require((select resolved_entry_id = ch[2] from public.match_slots where match_id = final and side = 1), 'Correction reassigns unstarted final');
   perform pg_temp.require((select points = 1 from public.mpl_pool_standings where pool_id = pool and entry_id = ch[2]), 'Pool points recalculate after correction');
   perform pg_temp.save('pool_entries','{"manual_rank":null}',pool_a,'Automatic qualification after score correction');
@@ -148,20 +152,33 @@ begin
   perform pg_temp.require((select count(*) = 2 from public.audit_logs where entity_id = f1 and action = 'result.correct'
     and previous is not null and current is not null and reason is not null), 'Corrections are audited');
 
-  perform pg_temp.save('scoring_rules',jsonb_build_object('sport_id',tt,'stage','all','options','{"best_of":1,"win_by":2,"point_cap":null}'::jsonb));
+  fixture := pg_temp.save('matches',jsonb_build_object('sport_id',tt,'code','TT02','stage','league','slots',pg_temp.direct(t[1],t[2])));
+  perform pg_temp.confirm(fixture,'{"games":[{"a":22,"b":20}]}');
+  perform pg_temp.require((select winner_side=1 and score_a=1 from public.match_results where match_id=fixture),
+    'TT league accepts a single game and uses the default deuce margin without setup');
   fixture := pg_temp.save('matches',jsonb_build_object('sport_id',tt,'code','TT01','stage','final','slots',pg_temp.direct(t[1],t[2])));
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,'{"games":[{"a":21,"b":20}]}'),'Invalid TT');
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,'{"games":[{"a":21,"b":17}]}'),'incomplete');
   perform pg_temp.confirm(fixture,tt_score);
-  perform pg_temp.require((select score_a = 2 and score_b = 1 from public.match_results where match_id = fixture), 'TT best of three ignores base best of one');
+  perform pg_temp.require((select score_a = 2 and score_b = 1 from public.match_results where match_id = fixture), 'TT final defaults to best of three');
 
   fixture := pg_temp.save('matches',jsonb_build_object('sport_id',carrom,'code','CA01','stage','league','match_date','2026-12-14','slots',pg_temp.direct(c[1],c[2])));
   perform pg_temp.expect_error(format('select pg_temp.save(''matches'',%L)',jsonb_build_object('sport_id',carrom,'code','CA02','stage','league',
     'match_date','2026-12-14','slots',pg_temp.direct(c[2],c[1]))),'Carrom pair cannot play twice');
-  perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,'{"a":12,"b":10,"minutes":16}'),'Carrom duration');
-  perform pg_temp.confirm(fixture,'{"a":12,"b":10,"minutes":15}');
-  perform pg_temp.require((select array_agg(score_for-score_against order by score_for) = array[-2,2]::numeric[]
-    from public.mpl_result_points where match_id = fixture),'Signed Carrom score differences');
+  perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,'{"a":2,"b":10,"minutes":15}'),'Side B remaining coins');
+  perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,'{"a":4,"b":4,"minutes":15}'),'Equal remaining coins');
+  perform pg_temp.confirm(fixture,'{"a":2,"b":6}');
+  perform pg_temp.require((select winner_side=1 and details->>'coin_basis'='remaining' and not details ? 'minutes'
+    from public.match_results where match_id=fixture),'The side with fewer Carrom coins remaining wins without a duration');
+  perform pg_temp.require((select score_for-score_against=4 and team_points=1 from public.mpl_result_points
+    where match_id=fixture and entry_id=c[1]),'Carrom winner earns a positive coin difference');
+  perform pg_temp.require((select score_for-score_against=-4 and team_points=0 from public.mpl_result_points
+    where match_id=fixture and entry_id=c[2]),'Carrom loser takes a negative coin difference');
+
+  perform pg_temp.confirm(fixture,'{"a":4,"b":4,"tie_break_winner":"b"}');
+  perform pg_temp.require((select winner_side=2 from public.match_results where match_id=fixture),'Carrom tie-break winner is recorded');
+  perform pg_temp.require((select bool_and(score_for=score_against) from public.mpl_result_points
+    where match_id=fixture),'Carrom tie-break result has zero coin difference');
 
   fixture := pg_temp.save('matches',jsonb_build_object('sport_id',cricket,'code','CR01','stage','league','slots',pg_temp.direct(cr[1],cr[2])));
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,cricket_score),'Configure cricket');
@@ -169,9 +186,10 @@ begin
     'options','{"max_overs":10,"max_wickets":9,"allow_draw":true}'::jsonb));
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,jsonb_set(cricket_score,'{a,balls}','1')),'Overs limit exceeded');
   perform pg_temp.confirm(fixture,cricket_score);
-  perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,
-    cricket_score || '{"method":"official","outcome":"side_b"}'::jsonb),'A reason is required');
   perform pg_temp.require((select score_a = 80 and winner_side = 1 from public.match_results where match_id = fixture),'Cricket result confirmed');
+  perform pg_temp.confirm(fixture,cricket_score || '{"method":"official","outcome":"side_b"}'::jsonb);
+  perform pg_temp.require((select winner_side=2 from public.match_results where match_id=fixture),
+    'An official cricket outcome can be recorded without typing an explanation');
   perform pg_temp.confirm(fixture,jsonb_set(cricket_score,'{b,runs}','80'),'Confirm tied scores');
   perform pg_temp.require((select array_agg(team_points) = array[0,0]::numeric[] from public.mpl_result_points where match_id = fixture), 'Cricket draw awards no overall points');
 

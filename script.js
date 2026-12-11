@@ -259,7 +259,7 @@ if (tick()) {
 
 // ═══════════ LEADERBOARD ═══════════
 (function leaderboard() {
-  const results = window.MPL_RESULTS || {};
+  let results = window.MPL_RESULTS || {};
   const SPORTS = ['carrom', 'tt', 'chess', 'cricket'];
   const SPORT_NAMES = { carrom: 'Carrom', tt: 'Table tennis', chess: 'Chess', cricket: 'Cricket' };
   const HOUSE_NAMES = { wanda: 'Wanda', thor: 'Thor', ironman: 'Ironman', loki: 'Loki' };
@@ -269,13 +269,19 @@ if (tick()) {
       { key: 'won', label: 'W', title: 'Won' },
       { key: 'points', label: 'Pts', title: 'Points' },
     ],
-    cricket: [
-      { key: 'runs', label: 'Runs', title: 'Runs' },
-      { key: 'wickets', label: 'Wkts', title: 'Wickets' },
-    ],
+  };
+  const DIFFERENCE = {
+    carrom: { key: 'netDifference', label: 'Coin diff.', title: 'Cumulative coin difference' },
+    tt: { key: 'netDifference', label: 'Point diff.', title: 'Cumulative point difference' }
   };
   const TOP = 10;
   const num = value => (Number.isFinite(Number(value)) ? Number(value) : 0);
+  const stat = (stats, key) => num(key === 'netDifference' ? stats.netDifference ?? stats.points : stats[key]);
+  const statText = (stats, key) => {
+    const value = stat(stats, key);
+    if (key !== 'netDifference' || value === 0) return String(value);
+    return value > 0 ? `+${value}` : `−${Math.abs(value)}`;
+  };
 
   // Competition ranking: equal scores share a position (1, 2, 2, 4)
   function rank(list, score) {
@@ -289,29 +295,33 @@ if (tick()) {
   // ── Houses
   const houseBody = document.querySelector('#house-rows');
   const houseRows = Array.from(houseBody.querySelectorAll('.hb-row'));
-  const houseData = houseRows.map(row => {
-    const points = (results.houses || {})[row.dataset.house] || {};
-    const perSport = Object.fromEntries(SPORTS.map(sport => [sport, num(points[sport])]));
-    const total = SPORTS.reduce((sum, sport) => sum + perSport[sport], 0);
-    return { row, perSport, total };
-  });
-  const anyHousePoints = houseData.some(house => house.total > 0);
-  const maxTotal = Math.max(1, ...houseData.map(house => house.total));
-  const sortedHouses = anyHousePoints ? [...houseData].sort((a, b) => b.total - a.total) : houseData;
-  const houseRanks = rank(sortedHouses, house => house.total);
-
-  sortedHouses.forEach((house, i) => {
-    const { row, perSport, total } = house;
-    SPORTS.forEach(sport => { row.querySelector(`[data-sport="${sport}"]`).textContent = perSport[sport]; });
-    row.querySelector('.hb-total').textContent = total;
-    row.querySelector('.hb-rank').textContent = anyHousePoints ? houseRanks[i] : '—';
-    row.style.setProperty('--share', `${(total / maxTotal) * 100}%`);
-    row.classList.toggle('is-leader', anyHousePoints && houseRanks[i] === 1);
-    houseBody.append(row);
-  });
+  function renderHouses() {
+    const houseData = houseRows.map(row => {
+      const points = results.houses?.[row.dataset.house] || {};
+      const overall = results.houseTotals?.[row.dataset.house];
+      const perSport = Object.fromEntries(SPORTS.map(sport => [sport, num(points[sport])]));
+      const total = overall ? num(overall.total) : SPORTS.reduce((sum, sport) => sum + perSport[sport], 0);
+      return { row, perSport, total, rank: overall?.rank };
+    });
+    const anyHousePoints = houseData.some(house => house.rank != null || house.total !== 0);
+    const maxTotal = Math.max(1, ...houseData.map(house => house.total));
+    const sorted = anyHousePoints ? [...houseData].sort((a, b) => b.total - a.total) : houseData;
+    const fallbackRanks = rank(sorted, house => house.total);
+    sorted.forEach(({ row, perSport, total, rank: position }, index) => {
+      const rank = anyHousePoints ? position ?? fallbackRanks[index] : '—';
+      SPORTS.forEach(sport => { row.querySelector(`[data-sport="${sport}"]`).textContent = perSport[sport]; });
+      row.querySelector('.hb-total').textContent = total;
+      row.querySelector('.hb-rank').textContent = rank;
+      row.style.setProperty('--share', `${(Math.max(0, total) / maxTotal) * 100}%`);
+      row.classList.toggle('is-leader', rank === 1);
+      houseBody.append(row);
+    });
+    return anyHousePoints;
+  }
 
   // ── Players: entries come straight from the rosters above
   function entriesFor(sport) {
+    if (results.entries?.[sport]) return results.entries[sport];
     const panel = document.querySelector(`#panel-${sport}`);
     const doubles = panel.classList.contains('is-doubles');
     const stats = (results.players || {})[sport] || {};
@@ -333,31 +343,32 @@ if (tick()) {
   const caption = document.querySelector('#player-board-caption');
   const moreButton = document.querySelector('#board-more');
   const filterButtons = Array.from(document.querySelectorAll('.board-filters button'));
-  const state = { sport: 'carrom', sortKey: 'points', expanded: false };
+  const state = { sport: 'carrom', sortKey: 'won', expanded: false };
 
   const playerTable = document.querySelector('.player-board');
   const poolBoard = document.querySelector('#pool-board');
   const escapeHTML = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   const namesHTML = names => names.map(name => `<span>${escapeHTML(name)}</span>`).join('<i aria-hidden="true">&amp;</i><span class="visually-hidden"> and </span>');
 
-  // Pools: each pool ranks on wins, then points (net coin points for carrom)
+  // Pools rank doubles by wins, then cumulative score difference.
   function renderPools(sport, pools) {
     const entries = entriesFor(sport);
     const findEntry = label => {
       const names = String(label).split('&').map(name => name.trim().toLowerCase());
       return entries.find(entry => entry.names.some(name => names.includes(name.toLowerCase())));
     };
-    const pointsLabel = { carrom: ['NCP', 'Net coin points'], tt: ['+/−', 'Point difference'] }[sport] || ['Pts', 'Points'];
-    const pointsFirst = sport === 'chess';
+    const metric = DIFFERENCE[sport] || COLUMNS.match[2];
+    const order = DIFFERENCE[sport] ? ['won', metric.key] : ['points', 'won'];
     const isPairs = document.querySelector(`#panel-${sport}`).classList.contains('is-doubles');
     const unit = count => (isPairs ? (count === 1 ? 'pair' : 'pairs') : (count === 1 ? 'player' : 'players'));
-    const signed = value => (pointsFirst ? String(value) : (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0'));
 
     poolBoard.innerHTML = Object.entries(pools).map(([poolName, members], p) => {
-      const rows = members.map(member => ({ member, entry: findEntry(member.pair) })).filter(row => row.entry);
-      const order = pointsFirst ? ['points', 'won'] : ['won', 'points'];
-      rows.sort((a, b) => order.reduce((diff, k) => diff || num(b.entry.stats[k]) - num(a.entry.stats[k]), 0));
-      const ranks = rank(rows, row => `${num(row.entry.stats.won)}|${num(row.entry.stats.points)}`);
+      const rows = members.map(member => {
+        const entry = member.entryId ? entries.find(item => item.id === member.entryId) : findEntry(member.pair);
+        return { member, entry: entry && { ...entry, stats: member.stats || entry.stats } };
+      }).filter(row => row.entry);
+      rows.sort((a, b) => order.reduce((diff, key) => diff || stat(b.entry.stats, key) - stat(a.entry.stats, key), 0));
+      const ranks = rank(rows, ({ entry }) => order.map(key => stat(entry.stats, key)).join('|'));
       const [label, letter] = poolName.match(/^(.*?)\s*(\S+)$/).slice(1);
       return `<section class="pool-card" style="--i: ${p}" aria-labelledby="pool-${sport}-${p}">
         <header class="pool-head">
@@ -366,16 +377,16 @@ if (tick()) {
         </header>
         <table class="player-board pool-table">
           <caption class="visually-hidden">${SPORT_NAMES[sport]} ${escapeHTML(poolName)} standings</caption>
-          <thead><tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">${isPairs ? 'Pair' : 'Player'}</th><th scope="col" class="pb-stat" title="Played">P</th><th scope="col" class="pb-stat" title="Won">W</th><th scope="col" class="pb-stat" title="${pointsLabel[1]}">${pointsLabel[0]}</th></tr></thead>
+          <thead><tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">${isPairs ? 'Pair' : 'Player'}</th><th scope="col" class="pb-stat" title="Played">P</th><th scope="col" class="pb-stat" title="Won">W</th><th scope="col" class="pb-stat${DIFFERENCE[sport] ? ' pb-difference' : ''}" title="${metric.title}">${metric.label}</th></tr></thead>
           <tbody>${rows.map(({ member, entry }, i) => {
-            const active = num(entry.stats.played) > 0 || num(entry.stats.won) > 0 || num(entry.stats.points) !== 0;
+            const active = stat(entry.stats, 'played') > 0 || stat(entry.stats, 'won') > 0 || stat(entry.stats, metric.key) !== 0;
             const level = member.level ? `<span class="pool-level${/strong/i.test(member.level) ? ' is-strong' : ''}">${escapeHTML(member.level)}</span>` : '';
             return `<tr class="pb-row${active && ranks[i] === 1 ? ' is-leader' : ''}" style="--house: var(--hc-${entry.house}); --i: ${i}">
               <td class="pb-rank">${active ? ranks[i] : '—'}</td>
               <th scope="row" class="pb-name"><span class="pb-names">${namesHTML(entry.names)}</span><span class="pb-house"><b aria-hidden="true"></b>${HOUSE_NAMES[entry.house]}${level}</span></th>
               <td class="pb-stat">${num(entry.stats.played)}</td>
               <td class="pb-stat">${num(entry.stats.won)}</td>
-              <td class="pb-stat is-sorted">${signed(num(entry.stats.points))}</td>
+              <td class="pb-stat is-sorted">${statText(entry.stats, metric.key)}</td>
             </tr>`;
           }).join('')}</tbody>
         </table>
@@ -429,29 +440,31 @@ if (tick()) {
       else renderPools(state.sport, pools);
       return;
     }
-    const columns = state.sport === 'cricket' ? COLUMNS.cricket : COLUMNS.match;
+    const difference = DIFFERENCE[state.sport];
+    const columns = difference ? [...COLUMNS.match.slice(0, 2), difference] : COLUMNS.match;
     const key = state.sortKey;
     const tieBreak = columns.map(col => col.key).filter(k => k !== key && k !== 'played');
-    const entries = entriesFor(state.sport).sort((a, b) =>
-      num(b.stats[key]) - num(a.stats[key]) ||
-      tieBreak.reduce((diff, k) => diff || num(b.stats[k]) - num(a.stats[k]), 0) ||
+    const entries = [...entriesFor(state.sport)].sort((a, b) =>
+      stat(b.stats, key) - stat(a.stats, key) ||
+      tieBreak.reduce((diff, k) => diff || stat(b.stats, k) - stat(a.stats, k), 0) ||
       a.names[0].localeCompare(b.names[0]));
-    const ranks = rank(entries, entry => columns.map(col => num(entry.stats[col.key])).join('|'));
+    const rankKeys = difference ? [key, ...tieBreak] : columns.map(col => col.key);
+    const ranks = rank(entries, entry => rankKeys.map(statKey => stat(entry.stats, statKey)).join('|'));
     const visible = state.expanded ? entries : entries.slice(0, TOP);
 
     caption.textContent = `${SPORT_NAMES[state.sport]} player standings`;
     playerHead.innerHTML = `<tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">${state.sport === 'carrom' || state.sport === 'tt' ? 'Pair' : 'Player'}</th>${columns.map(col =>
-      `<th scope="col" class="pb-stat" aria-sort="${col.key === key ? 'descending' : 'none'}"><button type="button" data-key="${col.key}" title="Sort by ${col.title.toLowerCase()}">${col.label}<span aria-hidden="true">${col.key === key ? '↓' : ''}</span></button></th>`).join('')}</tr>`;
+      `<th scope="col" class="pb-stat${col.key === 'netDifference' ? ' pb-difference' : ''}" aria-sort="${col.key === key ? 'descending' : 'none'}"><button type="button" data-key="${col.key}" title="Sort by ${col.title.toLowerCase()}">${col.label}<span aria-hidden="true">${col.key === key ? '↓' : ''}</span></button></th>`).join('')}</tr>`;
 
     playerBody.innerHTML = visible.map((entry, i) => {
-      const active = columns.some(col => num(entry.stats[col.key]) > 0);
+      const active = columns.some(col => stat(entry.stats, col.key) !== 0);
       const position = active ? ranks[i] : '—';
       const leader = active && ranks[i] === 1 ? ' is-leader' : '';
       const names = namesHTML(entry.names);
       return `<tr class="pb-row${leader}" style="--house: var(--hc-${entry.house}); --i: ${i}">
         <td class="pb-rank">${position}</td>
         <th scope="row" class="pb-name"><span class="pb-names">${names}</span><span class="pb-house"><b aria-hidden="true"></b>${HOUSE_NAMES[entry.house]}</span></th>
-        ${columns.map(col => `<td class="pb-stat${col.key === key ? ' is-sorted' : ''}">${num(entry.stats[col.key])}</td>`).join('')}
+        ${columns.map(col => `<td class="pb-stat${col.key === key ? ' is-sorted' : ''}">${statText(entry.stats, col.key)}</td>`).join('')}
       </tr>`;
     }).join('');
 
@@ -467,14 +480,13 @@ if (tick()) {
   filterButtons.forEach(button => {
     button.addEventListener('click', () => {
       state.sport = button.dataset.sport;
-      state.sortKey = state.sport === 'cricket' ? 'runs' : 'points';
+      state.sortKey = DIFFERENCE[state.sport] ? 'won' : 'points';
       state.expanded = false;
       filterButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       renderPlayers();
     });
   });
   moreButton.addEventListener('click', () => { state.expanded = !state.expanded; renderPlayers(); });
-  renderPlayers();
 
   // ── Houses / Players switch
   const boardTabs = Array.from(document.querySelectorAll('.board-switch [role="tab"]'));
@@ -496,11 +508,22 @@ if (tick()) {
     });
   });
 
-  // ── Status line
-  const anyPlayerStats = SPORTS.some(sport => Object.keys(((results.players || {})[sport]) || {}).length);
-  const isLive = Boolean(results.updated) || anyHousePoints || anyPlayerStats;
-  document.querySelector('#board-status').classList.toggle('is-live', isLive);
-  if (isLive) document.querySelector('#board-status-text').textContent = results.updated ? `Updated ${results.updated}` : 'Live';
+  const statusText = document.querySelector('#board-status-text');
+  const initialStatus = statusText.textContent;
+  function renderLeaderboard() {
+    const anyHousePoints = renderHouses();
+    renderPlayers();
+    const anyPlayerStats = SPORTS.some(sport => Object.keys(results.players?.[sport] || {}).length);
+    const isLive = Boolean(results.updated) || anyHousePoints || anyPlayerStats;
+    document.querySelector('#board-status').classList.toggle('is-live', isLive);
+    statusText.textContent = results.updated ? `Updated ${results.updated}` : isLive ? 'Live' : initialStatus;
+  }
+
+  renderLeaderboard();
+  document.addEventListener('mpl:results', event => {
+    results = event.detail;
+    renderLeaderboard();
+  });
 
   // ── Reveal on scroll
   const board = document.querySelector('.board-section');
