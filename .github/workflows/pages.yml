@@ -25,10 +25,45 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Stage static site
+        env:
+          MPL_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          MPL_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          mkdir _site
+          cp -R index.html style.css script.js data.js fixtures.js assets admin js _site/
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          url = os.environ['MPL_SUPABASE_URL']
+          key = os.environ['MPL_SUPABASE_KEY']
+          if url or key:
+              parsed = urlparse(url)
+              if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ('', '/') or parsed.query or parsed.fragment:
+                  raise SystemExit('Set SUPABASE_URL to the HTTPS project origin.')
+              is_public = re.fullmatch(r'sb_publishable_[\w-]+', key)
+              if not is_public:
+                  try:
+                      payload = key.split('.')[1]
+                      is_public = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))['role'] == 'anon'
+                  except (ValueError, IndexError, KeyError, TypeError):
+                      is_public = False
+              if not is_public:
+                  raise SystemExit('Set SUPABASE_PUBLISHABLE_KEY to a publishable or legacy anon key.')
+              Path('_site/js/config.js').write_text(
+                  'export const SUPABASE_URL = ' + json.dumps(url) + ';\n'
+                  'export const SUPABASE_PUBLISHABLE_KEY = ' + json.dumps(key) + ';\n'
+              )
+          PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

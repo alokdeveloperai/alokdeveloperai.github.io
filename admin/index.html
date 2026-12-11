@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · MPL Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page admin-login-page">
+  <main class="admin-login" aria-labelledby="login-title">
+    <a class="site-link" href="../">← Tournament website</a>
+    <div class="login-card">
+      <div class="wordmark admin-brand"><span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span><span class="wordmark-name">MPL Admin</span></div>
+      <h1 id="login-title">Sign in</h1>
+      <p class="login-description">Use your organizer account to manage fixtures and results.</p>
+      <p id="auth-status" class="notice" role="status">Loading sign-in…</p>
+      <form id="login" hidden>
+        <label for="login-email">Email address</label>
+        <input id="login-email" type="email" name="email" autocomplete="username" required>
+        <div class="password-label">
+          <label for="login-password">Password</label>
+          <button class="text-button" type="button" data-password="login-password" aria-controls="login-password">Show password</button>
+        </div>
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+        <button class="primary-button" type="submit">Sign in</button>
+        <p class="help-text">Need access or a password reset? Contact the tournament organizer.</p>
+      </form>
+      <form id="set-password" hidden>
+        <div class="password-label">
+          <label for="new-password">New password</label>
+          <button class="text-button" type="button" data-password="new-password" aria-controls="new-password">Show password</button>
+        </div>
+        <input id="new-password" type="password" name="password" autocomplete="new-password" minlength="8" required>
+        <p class="help-text">Use at least 8 characters.</p>
+        <button class="primary-button" type="submit">Save password and continue</button>
+      </form>
+    </div>
+  </main>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

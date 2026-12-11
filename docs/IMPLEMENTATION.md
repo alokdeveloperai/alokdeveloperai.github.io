@@ -1,0 +1,9 @@
+# Fixture source and preview status
+
+- The homepage follows the design and fixture content published by [MPL Season 3](https://mpl.mindpath.tech/#fixtures).
+- The import contains 43 fixtures, 10 pools and 36 pool entries. The fixtures include 15 Carrom, 9 Table Tennis and 19 Chess matches. Cricket fixtures are pending at the source.
+- Every imported match starts Scheduled. Lunch and Tea labels are preserved. The source gives the session labels without clock times.
+- Anusha Yadav is paired with Pankaj Patel for Carrom fixtures M01 and M07.
+- The admin dashboard uses the homepage CSS and offers fixture filters by date, sport and status, a schedule overview, roster management and result previews.
+- The homepage fixture cards refresh from published Supabase data. The bundled leaderboard and roster content follow the source homepage.
+- The branch contains the preview implementation. Deployment and a hosted Season 3 import are separate steps.

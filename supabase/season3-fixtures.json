@@ -1,0 +1,1009 @@
+{
+  "pools": [
+    {
+      "sport": "carrom",
+      "name": "Pool A",
+      "entries": [
+        "Anusha Yadav & Pankaj Patel",
+        "Suraj Kharsodiya & Ishita Jain",
+        "Chetan Mandloi & Ansh Agrawal"
+      ]
+    },
+    {
+      "sport": "carrom",
+      "name": "Pool B",
+      "entries": [
+        "Ajit Sharan & Himanshu Chandrol",
+        "Harshita Vaishnav & Ojaswa Dubey",
+        "Vinay Panwar & Amit Rai"
+      ]
+    },
+    {
+      "sport": "carrom",
+      "name": "Pool C",
+      "entries": [
+        "Kirtiraj Chouhan & Shivani Soni",
+        "Vikas Patidar & Shubham Bansod",
+        "Aman Tomar & Priti Vishwakarma"
+      ]
+    },
+    {
+      "sport": "carrom",
+      "name": "Pool D",
+      "entries": [
+        "Kratika Gupta & Prayag Bhawsar",
+        "Vanshika Jain & Raj Yadav",
+        "Anjali Rathore & Adesh Kumar Vishwakarma"
+      ]
+    },
+    {
+      "sport": "tt",
+      "name": "Pool A",
+      "entries": [
+        "Vikash Kushwaha & Suyash Tripathi",
+        "Gurusharan Singh Rajput & Suraj Choudhary",
+        "Nikhil Pathade & Divya Singhal",
+        "Mohit Patidar & Gopal Kharsodiya"
+      ]
+    },
+    {
+      "sport": "tt",
+      "name": "Pool B",
+      "entries": [
+        "Trashika Mukati & Vishal Parmar",
+        "Sagar Sain & Rohan Sohani",
+        "Mayank Tamrkar & Karishma Saklecha",
+        "Aman Patel & Harshwardhan Songirkar"
+      ]
+    },
+    {
+      "sport": "chess",
+      "name": "Pool A",
+      "entries": [
+        "Vikash Kushwaha",
+        "Aman Tomar",
+        "Adesh Kumar Vishwakarma",
+        "Mohit Patidar"
+      ]
+    },
+    {
+      "sport": "chess",
+      "name": "Pool B",
+      "entries": [
+        "Alok Chaturvedi",
+        "Suraj Choudhary",
+        "Nikhil Pathade",
+        "Aman Patel"
+      ]
+    },
+    {
+      "sport": "chess",
+      "name": "Pool C",
+      "entries": [
+        "Ojaswa Dubey",
+        "Sagar Sain",
+        "Mayank Tamrkar",
+        "Ashish Sharma"
+      ]
+    },
+    {
+      "sport": "chess",
+      "name": "Pool D",
+      "entries": [
+        "Raj Yadav",
+        "Vivek Patidar",
+        "Lavish Dani",
+        "Harshwardhan Songirkar"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "id": "M01",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Anusha Yadav & Pankaj",
+      "b": "Chetan & Ansh",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-14",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Anusha Yadav & Pankaj Patel"
+        },
+        {
+          "kind": "direct",
+          "entry": "Chetan Mandloi & Ansh Agrawal"
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Ajit & Himanshu",
+      "b": "Harshita & Ojaswa",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-14",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Ajit Sharan & Himanshu Chandrol"
+        },
+        {
+          "kind": "direct",
+          "entry": "Harshita Vaishnav & Ojaswa Dubey"
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "session": "Tea",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Kirtiraj & Shivani",
+      "b": "Aman Tomar & Priti",
+      "stage_label": "Pool C",
+      "match_date": "2026-12-14",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Kirtiraj Chouhan & Shivani Soni"
+        },
+        {
+          "kind": "direct",
+          "entry": "Aman Tomar & Priti Vishwakarma"
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Suraj K & Ishita",
+      "b": "Chetan & Ansh",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-15",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Suraj Kharsodiya & Ishita Jain"
+        },
+        {
+          "kind": "direct",
+          "entry": "Chetan Mandloi & Ansh Agrawal"
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Harshita & Ojaswa",
+      "b": "Vinay & Amit",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-15",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Harshita Vaishnav & Ojaswa Dubey"
+        },
+        {
+          "kind": "direct",
+          "entry": "Vinay Panwar & Amit Rai"
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "session": "Tea",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Vanshika & Raj",
+      "b": "Anjali & Adesh",
+      "stage_label": "Pool D",
+      "match_date": "2026-12-15",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Vanshika Jain & Raj Yadav"
+        },
+        {
+          "kind": "direct",
+          "entry": "Anjali Rathore & Adesh Kumar Vishwakarma"
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Anusha Yadav & Pankaj",
+      "b": "Suraj K & Ishita",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-16",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Anusha Yadav & Pankaj Patel"
+        },
+        {
+          "kind": "direct",
+          "entry": "Suraj Kharsodiya & Ishita Jain"
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Kirtiraj & Shivani",
+      "b": "Vikas & Shubham",
+      "stage_label": "Pool C",
+      "match_date": "2026-12-16",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Kirtiraj Chouhan & Shivani Soni"
+        },
+        {
+          "kind": "direct",
+          "entry": "Vikas Patidar & Shubham Bansod"
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "session": "Tea",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Kratika & Prayag",
+      "b": "Vanshika & Raj",
+      "stage_label": "Pool D",
+      "match_date": "2026-12-16",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Kratika Gupta & Prayag Bhawsar"
+        },
+        {
+          "kind": "direct",
+          "entry": "Vanshika Jain & Raj Yadav"
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Ajit & Himanshu",
+      "b": "Vinay & Amit",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-17",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Ajit Sharan & Himanshu Chandrol"
+        },
+        {
+          "kind": "direct",
+          "entry": "Vinay Panwar & Amit Rai"
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Vikas & Shubham",
+      "b": "Aman Tomar & Priti",
+      "stage_label": "Pool C",
+      "match_date": "2026-12-17",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Vikas Patidar & Shubham Bansod"
+        },
+        {
+          "kind": "direct",
+          "entry": "Aman Tomar & Priti Vishwakarma"
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "session": "Tea",
+      "sport": "carrom",
+      "stage": "pool",
+      "a": "Kratika & Prayag",
+      "b": "Anjali & Adesh",
+      "stage_label": "Pool D",
+      "match_date": "2026-12-17",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Kratika Gupta & Prayag Bhawsar"
+        },
+        {
+          "kind": "direct",
+          "entry": "Anjali Rathore & Adesh Kumar Vishwakarma"
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "semi-final",
+      "a": "Pool A winner",
+      "b": "Pool B winner",
+      "tbd": true,
+      "stage_label": "Semi-final 1",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "pool",
+          "pool": "Pool A"
+        },
+        {
+          "kind": "pool",
+          "pool": "Pool B"
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "session": "Lunch",
+      "sport": "carrom",
+      "stage": "semi-final",
+      "a": "Pool C winner",
+      "b": "Pool D winner",
+      "tbd": true,
+      "stage_label": "Semi-final 2",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "pool",
+          "pool": "Pool C"
+        },
+        {
+          "kind": "pool",
+          "pool": "Pool D"
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "session": "Tea",
+      "sport": "carrom",
+      "stage": "final",
+      "a": "M13 winner",
+      "b": "M14 winner",
+      "tbd": true,
+      "stage_label": "Grand Final",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "M13"
+        },
+        {
+          "kind": "winner",
+          "match": "M14"
+        }
+      ]
+    },
+    {
+      "id": "TT01",
+      "session": "Lunch",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "Vikash & Suyash",
+      "b": "Gurusharan & Suraj C",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-14",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Vikash Kushwaha & Suyash Tripathi"
+        },
+        {
+          "kind": "direct",
+          "entry": "Gurusharan Singh Rajput & Suraj Choudhary"
+        }
+      ]
+    },
+    {
+      "id": "TT02",
+      "session": "Tea",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "Nikhil & Divya",
+      "b": "Mohit & Gopal",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-14",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Nikhil Pathade & Divya Singhal"
+        },
+        {
+          "kind": "direct",
+          "entry": "Mohit Patidar & Gopal Kharsodiya"
+        }
+      ]
+    },
+    {
+      "id": "TT03",
+      "session": "Lunch",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "Trashika & Vishal",
+      "b": "Sagar & Rohan",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-15",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Trashika Mukati & Vishal Parmar"
+        },
+        {
+          "kind": "direct",
+          "entry": "Sagar Sain & Rohan Sohani"
+        }
+      ]
+    },
+    {
+      "id": "TT04",
+      "session": "Tea",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "Mayank & Karishma",
+      "b": "Aman Patel & Harshwardhan",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-15",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Mayank Tamrkar & Karishma Saklecha"
+        },
+        {
+          "kind": "direct",
+          "entry": "Aman Patel & Harshwardhan Songirkar"
+        }
+      ]
+    },
+    {
+      "id": "TT05",
+      "session": "Lunch",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "TT01 winner",
+      "b": "TT02 winner",
+      "tbd": true,
+      "stage_label": "Pool A",
+      "match_date": "2026-12-16",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "TT01"
+        },
+        {
+          "kind": "winner",
+          "match": "TT02"
+        }
+      ]
+    },
+    {
+      "id": "TT06",
+      "session": "Tea",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "TT01 loser",
+      "b": "TT02 loser",
+      "tbd": true,
+      "stage_label": "Pool A",
+      "match_date": "2026-12-16",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "loser",
+          "match": "TT01"
+        },
+        {
+          "kind": "loser",
+          "match": "TT02"
+        }
+      ]
+    },
+    {
+      "id": "TT07",
+      "session": "Lunch",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "TT03 winner",
+      "b": "TT04 winner",
+      "tbd": true,
+      "stage_label": "Pool B",
+      "match_date": "2026-12-17",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "TT03"
+        },
+        {
+          "kind": "winner",
+          "match": "TT04"
+        }
+      ]
+    },
+    {
+      "id": "TT08",
+      "session": "Tea",
+      "sport": "tt",
+      "stage": "pool",
+      "a": "TT03 loser",
+      "b": "TT04 loser",
+      "tbd": true,
+      "stage_label": "Pool B",
+      "match_date": "2026-12-17",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "loser",
+          "match": "TT03"
+        },
+        {
+          "kind": "loser",
+          "match": "TT04"
+        }
+      ]
+    },
+    {
+      "id": "TT09",
+      "session": "Lunch",
+      "sport": "tt",
+      "stage": "final",
+      "a": "TT05 winner",
+      "b": "TT07 winner",
+      "tbd": true,
+      "stage_label": "Grand Final",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "TT05"
+        },
+        {
+          "kind": "winner",
+          "match": "TT07"
+        }
+      ]
+    },
+    {
+      "id": "CH01",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Vikash Kushwaha",
+      "b": "Aman Tomar",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-14",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Vikash Kushwaha"
+        },
+        {
+          "kind": "direct",
+          "entry": "Aman Tomar"
+        }
+      ]
+    },
+    {
+      "id": "CH02",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Alok Chaturvedi",
+      "b": "Suraj Choudhary",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-14",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Alok Chaturvedi"
+        },
+        {
+          "kind": "direct",
+          "entry": "Suraj Choudhary"
+        }
+      ]
+    },
+    {
+      "id": "CH03",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Mayank Tamrkar",
+      "b": "Ashish Sharma",
+      "stage_label": "Pool C",
+      "match_date": "2026-12-14",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Mayank Tamrkar"
+        },
+        {
+          "kind": "direct",
+          "entry": "Ashish Sharma"
+        }
+      ]
+    },
+    {
+      "id": "CH04",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Raj Yadav",
+      "b": "Vivek Patidar",
+      "stage_label": "Pool D",
+      "match_date": "2026-12-14",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Raj Yadav"
+        },
+        {
+          "kind": "direct",
+          "entry": "Vivek Patidar"
+        }
+      ]
+    },
+    {
+      "id": "CH05",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Adesh Kumar Vishwakarma",
+      "b": "Mohit Patidar",
+      "stage_label": "Pool A",
+      "match_date": "2026-12-15",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Adesh Kumar Vishwakarma"
+        },
+        {
+          "kind": "direct",
+          "entry": "Mohit Patidar"
+        }
+      ]
+    },
+    {
+      "id": "CH06",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Nikhil Pathade",
+      "b": "Aman Patel",
+      "stage_label": "Pool B",
+      "match_date": "2026-12-15",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Nikhil Pathade"
+        },
+        {
+          "kind": "direct",
+          "entry": "Aman Patel"
+        }
+      ]
+    },
+    {
+      "id": "CH07",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Lavish Dani",
+      "b": "Harshwardhan Songirkar",
+      "stage_label": "Pool D",
+      "match_date": "2026-12-15",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Lavish Dani"
+        },
+        {
+          "kind": "direct",
+          "entry": "Harshwardhan Songirkar"
+        }
+      ]
+    },
+    {
+      "id": "CH08",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "a": "Ojaswa Dubey",
+      "b": "Sagar Sain",
+      "stage_label": "Pool C",
+      "match_date": "2026-12-15",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "direct",
+          "entry": "Ojaswa Dubey"
+        },
+        {
+          "kind": "direct",
+          "entry": "Sagar Sain"
+        }
+      ]
+    },
+    {
+      "id": "CH09",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Top two · Winners bracket",
+      "tbd": true,
+      "stage_label": "Pool A",
+      "match_date": "2026-12-16",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "CH01"
+        },
+        {
+          "kind": "winner",
+          "match": "CH05"
+        }
+      ]
+    },
+    {
+      "id": "CH10",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Top two · Winners bracket",
+      "tbd": true,
+      "stage_label": "Pool B",
+      "match_date": "2026-12-16",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "CH02"
+        },
+        {
+          "kind": "winner",
+          "match": "CH06"
+        }
+      ]
+    },
+    {
+      "id": "CH11",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Top two · Winners bracket",
+      "tbd": true,
+      "stage_label": "Pool C",
+      "match_date": "2026-12-16",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "CH03"
+        },
+        {
+          "kind": "winner",
+          "match": "CH08"
+        }
+      ]
+    },
+    {
+      "id": "CH12",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Top two · Winners bracket",
+      "tbd": true,
+      "stage_label": "Pool D",
+      "match_date": "2026-12-16",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "CH04"
+        },
+        {
+          "kind": "winner",
+          "match": "CH07"
+        }
+      ]
+    },
+    {
+      "id": "CH13",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Bottom two · Losers bracket",
+      "tbd": true,
+      "stage_label": "Pool C",
+      "match_date": "2026-12-17",
+      "pool": "Pool C",
+      "slots": [
+        {
+          "kind": "loser",
+          "match": "CH03"
+        },
+        {
+          "kind": "loser",
+          "match": "CH08"
+        }
+      ]
+    },
+    {
+      "id": "CH14",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Bottom two · Losers bracket",
+      "tbd": true,
+      "stage_label": "Pool D",
+      "match_date": "2026-12-17",
+      "pool": "Pool D",
+      "slots": [
+        {
+          "kind": "loser",
+          "match": "CH04"
+        },
+        {
+          "kind": "loser",
+          "match": "CH07"
+        }
+      ]
+    },
+    {
+      "id": "CH15",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Bottom two · Losers bracket",
+      "tbd": true,
+      "stage_label": "Pool B",
+      "match_date": "2026-12-17",
+      "pool": "Pool B",
+      "slots": [
+        {
+          "kind": "loser",
+          "match": "CH02"
+        },
+        {
+          "kind": "loser",
+          "match": "CH06"
+        }
+      ]
+    },
+    {
+      "id": "CH16",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "pool",
+      "text": "Bottom two · Losers bracket",
+      "tbd": true,
+      "stage_label": "Pool A",
+      "match_date": "2026-12-17",
+      "pool": "Pool A",
+      "slots": [
+        {
+          "kind": "loser",
+          "match": "CH01"
+        },
+        {
+          "kind": "loser",
+          "match": "CH05"
+        }
+      ]
+    },
+    {
+      "id": "CH17",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "semi-final",
+      "a": "Pool A qualifier",
+      "b": "Pool C qualifier",
+      "tbd": true,
+      "stage_label": "Semi-final 1",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "pool",
+          "pool": "Pool A"
+        },
+        {
+          "kind": "pool",
+          "pool": "Pool C"
+        }
+      ]
+    },
+    {
+      "id": "CH18",
+      "session": "Lunch",
+      "sport": "chess",
+      "stage": "semi-final",
+      "a": "Pool B qualifier",
+      "b": "Pool D qualifier",
+      "tbd": true,
+      "stage_label": "Semi-final 2",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "pool",
+          "pool": "Pool B"
+        },
+        {
+          "kind": "pool",
+          "pool": "Pool D"
+        }
+      ]
+    },
+    {
+      "id": "CH19",
+      "session": "Tea",
+      "sport": "chess",
+      "stage": "final",
+      "a": "CH17 winner",
+      "b": "CH18 winner",
+      "tbd": true,
+      "stage_label": "Grand Final",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "winner",
+          "match": "CH17"
+        },
+        {
+          "kind": "winner",
+          "match": "CH18"
+        }
+      ]
+    }
+  ]
+}

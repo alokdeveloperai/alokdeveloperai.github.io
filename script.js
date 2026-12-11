@@ -104,54 +104,416 @@ window.addEventListener('resize', () => {
   }
 });
 
-dateButtons.forEach(button => {
+const selectedDay = document.querySelector('#selected-day');
+const dateFormat = new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// ── Fixtures for the selected day
+let fixtures = window.MPL_FIXTURES || [];
+const FIXTURE_SPORTS = { carrom: 'Carrom', tt: 'Table tennis', chess: 'Chess', cricket: 'Cricket' };
+const fixturesBody = document.querySelector('#fixtures-body');
+const fixturesTitle = document.querySelector('#fixtures-title');
+const selectedSummary = document.querySelector('#selected-summary');
+const fixtureFilters = Array.from(document.querySelectorAll('.fixtures-filter button'));
+const fixtureIcons = Object.fromEntries(Object.keys(FIXTURE_SPORTS).map(sport => {
+  const icon = document.querySelector(`.sport-tab .icon-${sport}`);
+  return [sport, icon ? icon.outerHTML : ''];
+}));
+const fixtureState = { day: 14, sport: 'all' };
+const escapeText = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function fixtureCard(match) {
+  const side = key => `<span class="fx-side${match.winner === key ? ' is-winner' : ''}${match.winner && match.winner !== key ? ' is-loser' : ''}">${escapeText(match[key])}</span>`;
+  const big = /final/i.test(match.stage || '') ? ' is-knockout' : '';
+  const body = match.text
+    ? `<p class="fx-sides"><span class="fx-side">${escapeText(match.text)}</span></p>`
+    : `<p class="fx-sides">${side('a')}<span class="fx-vs" aria-label="versus">vs</span>${side('b')}</p>`;
+  return `<li class="fx-card fx-${match.sport}${big}${match.tbd ? ' is-tbd' : ''}">
+    <div class="fx-meta">
+      <span class="fx-sport">${fixtureIcons[match.sport] || ''}${FIXTURE_SPORTS[match.sport] || ''}</span>
+      <span class="fx-stage">${escapeText(match.stage || '')}</span>
+      <span class="fx-id">${escapeText(match.id)}</span>
+    </div>
+    ${body}
+    ${match.score ? `<p class="fx-score">${escapeText(match.score)}</p>` : ''}
+  </li>`;
+}
+
+function renderFixtures() {
+  const { day, sport } = fixtureState;
+  const dayMatches = fixtures.filter(match => match.day === day);
+  const shown = dayMatches.filter(match => sport === 'all' || match.sport === sport);
+  fixturesTitle.textContent = day === null ? 'Date to be decided' : dayFormat.format(new Date(2026, 11, day));
+
+  const counts = Object.keys(FIXTURE_SPORTS)
+    .map(key => [key, dayMatches.filter(match => match.sport === key).length])
+    .filter(([, count]) => count);
+  selectedSummary.textContent = dayMatches.length
+    ? `${dayMatches.length} matches · ${counts.map(([key, count]) => `${count} ${FIXTURE_SPORTS[key].toLowerCase()}`).join(', ')}`
+    : 'No carrom, table tennis or chess today. Cricket timings to follow.';
+
+  if (!shown.length) {
+    fixturesBody.innerHTML = `<p class="fx-empty">${dayMatches.length ? 'No matches in this game today.' : 'No carrom, table tennis or chess matches on this day. Cricket fixtures will be shared separately.'}</p>`;
+    return;
+  }
+  const sessions = ['Lunch', 'Tea', ...new Set(shown.map(match => match.session).filter(session => !['Lunch', 'Tea'].includes(session)))];
+  fixturesBody.innerHTML = sessions.map(name => [name, shown.filter(match => match.session === name)])
+    .filter(([, list]) => list.length).map(([name, list]) => `
+    <section class="fx-session" aria-label="${escapeText(name)} session">
+      <h4 class="fx-session-name"><span>${escapeText(name)}</span><i>${list.length} ${list.length === 1 ? 'match' : 'matches'}</i></h4>
+      <ul class="fx-list">${list.map(fixtureCard).join('')}</ul>
+    </section>`).join('');
+}
+
+fixtureFilters.forEach(button => {
   button.addEventListener('click', () => {
-    const day = Number(button.dataset.day);
-    const date = new Date(2026, 11, day);
-    dateButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    selectedDate.textContent = new Intl.DateTimeFormat('en', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(date);
+    fixtureState.sport = button.dataset.sport;
+    fixtureFilters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    renderFixtures();
   });
 });
 
-const countdownValue = document.querySelector('#countdown-value');
+function updateDateButtons() {
+  dateButtons.forEach(button => {
+    const count = fixtures.filter(match => match.day === Number(button.dataset.day)).length;
+    const label = button.querySelector('.dday');
+    if (label) label.textContent = count ? `${count} matches` : 'TBA';
+  });
+
+  const count = fixtures.filter(match => match.day === null).length;
+  let unscheduled = document.querySelector('#undated-fixtures');
+  if (count && !unscheduled) {
+    unscheduled = document.createElement('button');
+    unscheduled.id = 'undated-fixtures';
+    unscheduled.type = 'button';
+    unscheduled.setAttribute('aria-label', 'Fixtures without a date');
+    unscheduled.innerHTML = '<span class="dow">Date</span><span class="dnum">—</span><span class="dday"></span>';
+    unscheduled.addEventListener('click', () => selectDay(unscheduled));
+    dateButtons[0].parentNode.append(unscheduled);
+  }
+  if (count) {
+    unscheduled.setAttribute('aria-pressed', String(fixtureState.day === null));
+    unscheduled.querySelector('.dday').textContent = `${count} ${count === 1 ? 'match' : 'matches'}`;
+  } else if (unscheduled) {
+    unscheduled.remove();
+    if (fixtureState.day === null) selectDay(dateButtons[0]);
+  }
+}
+
+function selectDay(button) {
+  const day = button.dataset.day ? Number(button.dataset.day) : null;
+  document.querySelectorAll('.date-options button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  selectedDate.textContent = day === null ? 'Date to be decided' : dateFormat.format(new Date(2026, 11, day));
+  selectedDay.textContent = day === null ? 'Unscheduled fixtures' : `Day ${day - 13} of 6`;
+  fixtureState.day = day;
+  renderFixtures();
+}
+
+document.addEventListener('mpl:fixtures', event => {
+  fixtures = event.detail;
+  updateDateButtons();
+  renderFixtures();
+});
+
+updateDateButtons();
+renderFixtures();
+dateButtons.forEach(button => button.addEventListener('click', () => selectDay(button)));
+
+// Tournament week runs 14–19 Dec 2026 in Indore (IST, UTC+5:30)
+const START = new Date('2026-12-14T00:00:00+05:30').getTime();
+const END = new Date('2026-12-20T00:00:00+05:30').getTime();
 const countdownLabel = document.querySelector('#countdown-label');
-const today = new Date();
-const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-const firstDayUtc = Date.UTC(2026, 11, 14);
-const daysUntilStart = Math.round((firstDayUtc - todayUtc) / 86400000);
+const countdownTiles = document.querySelector('#countdown-tiles');
+const countdownStatus = document.querySelector('#countdown-status');
+const countdownParts = ['days', 'hours', 'mins', 'secs'].map(id => document.querySelector(`#cd-${id}`));
+const pad = n => String(n).padStart(2, '0');
 
-if (daysUntilStart > 1) {
-  countdownValue.textContent = daysUntilStart;
-  countdownLabel.textContent = 'days until play';
-} else if (daysUntilStart === 1) {
-  countdownValue.textContent = '1';
-  countdownLabel.textContent = 'day until play';
-} else if (daysUntilStart === 0) {
-  countdownValue.textContent = 'Today';
-  countdownLabel.textContent = 'the tournament begins';
-} else if (daysUntilStart >= -5) {
-  countdownValue.textContent = 'On';
-  countdownLabel.textContent = 'tournament week';
-} else {
-  countdownValue.textContent = '03';
-  countdownLabel.textContent = 'season complete';
-}
-
-const standings = document.querySelector('.standings');
-standings.classList.add('is-animated');
-if ('IntersectionObserver' in window) {
-  const standingsObserver = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      standings.classList.add('is-visible');
-      standingsObserver.disconnect();
+function tick() {
+  const now = Date.now();
+  if (now < START) {
+    const left = Math.floor((START - now) / 1000);
+    const parts = [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
+    parts.forEach((value, i) => { countdownParts[i].textContent = pad(value); });
+    return true;
+  }
+  countdownTiles.hidden = true;
+  countdownStatus.hidden = false;
+  if (now < END) {
+    const day = Math.floor((now - START) / 86400000) + 1;
+    countdownLabel.textContent = 'Tournament week';
+    countdownStatus.textContent = `Day ${day} of 6`;
+    const todayButton = dateButtons[day - 1];
+    if (todayButton) {
+      todayButton.classList.add('is-today');
+      selectDay(todayButton);
     }
-  }, { threshold: 0.2 });
-  standingsObserver.observe(standings);
-} else {
-  standings.classList.add('is-visible');
+  } else {
+    countdownLabel.textContent = 'Season 03';
+    countdownStatus.textContent = 'Season complete';
+  }
+  return false;
 }
+if (tick()) {
+  const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+}
+
+// ═══════════ LEADERBOARD ═══════════
+(function leaderboard() {
+  const results = window.MPL_RESULTS || {};
+  const SPORTS = ['carrom', 'tt', 'chess', 'cricket'];
+  const SPORT_NAMES = { carrom: 'Carrom', tt: 'Table tennis', chess: 'Chess', cricket: 'Cricket' };
+  const HOUSE_NAMES = { wanda: 'Wanda', thor: 'Thor', ironman: 'Ironman', loki: 'Loki' };
+  const COLUMNS = {
+    match: [
+      { key: 'played', label: 'P', title: 'Played' },
+      { key: 'won', label: 'W', title: 'Won' },
+      { key: 'points', label: 'Pts', title: 'Points' },
+    ],
+    cricket: [
+      { key: 'runs', label: 'Runs', title: 'Runs' },
+      { key: 'wickets', label: 'Wkts', title: 'Wickets' },
+    ],
+  };
+  const TOP = 10;
+  const num = value => (Number.isFinite(Number(value)) ? Number(value) : 0);
+
+  // Competition ranking: equal scores share a position (1, 2, 2, 4)
+  function rank(list, score) {
+    let position = 0;
+    return list.map((item, i) => {
+      if (i === 0 || score(item) !== score(list[i - 1])) position = i + 1;
+      return position;
+    });
+  }
+
+  // ── Houses
+  const houseBody = document.querySelector('#house-rows');
+  const houseRows = Array.from(houseBody.querySelectorAll('.hb-row'));
+  const houseData = houseRows.map(row => {
+    const points = (results.houses || {})[row.dataset.house] || {};
+    const perSport = Object.fromEntries(SPORTS.map(sport => [sport, num(points[sport])]));
+    const total = SPORTS.reduce((sum, sport) => sum + perSport[sport], 0);
+    return { row, perSport, total };
+  });
+  const anyHousePoints = houseData.some(house => house.total > 0);
+  const maxTotal = Math.max(1, ...houseData.map(house => house.total));
+  const sortedHouses = anyHousePoints ? [...houseData].sort((a, b) => b.total - a.total) : houseData;
+  const houseRanks = rank(sortedHouses, house => house.total);
+
+  sortedHouses.forEach((house, i) => {
+    const { row, perSport, total } = house;
+    SPORTS.forEach(sport => { row.querySelector(`[data-sport="${sport}"]`).textContent = perSport[sport]; });
+    row.querySelector('.hb-total').textContent = total;
+    row.querySelector('.hb-rank').textContent = anyHousePoints ? houseRanks[i] : '—';
+    row.style.setProperty('--share', `${(total / maxTotal) * 100}%`);
+    row.classList.toggle('is-leader', anyHousePoints && houseRanks[i] === 1);
+    houseBody.append(row);
+  });
+
+  // ── Players: entries come straight from the rosters above
+  function entriesFor(sport) {
+    const panel = document.querySelector(`#panel-${sport}`);
+    const doubles = panel.classList.contains('is-doubles');
+    const stats = (results.players || {})[sport] || {};
+    const entries = [];
+    panel.querySelectorAll('.roster-col').forEach(column => {
+      const house = Object.keys(HOUSE_NAMES).find(key => column.classList.contains(`roster-${key}`));
+      const names = Array.from(column.querySelectorAll('.player-name')).map(el => el.textContent.trim());
+      const groups = doubles ? names.reduce((pairs, name, i) => (i % 2 ? pairs[pairs.length - 1].push(name) : pairs.push([name]), pairs), []) : names.map(name => [name]);
+      groups.forEach(group => {
+        const found = stats[group.join(' & ')] || group.map(name => stats[name]).find(Boolean) || {};
+        entries.push({ names: group, house, stats: found });
+      });
+    });
+    return entries;
+  }
+
+  const playerHead = document.querySelector('#player-head');
+  const playerBody = document.querySelector('#player-rows');
+  const caption = document.querySelector('#player-board-caption');
+  const moreButton = document.querySelector('#board-more');
+  const filterButtons = Array.from(document.querySelectorAll('.board-filters button'));
+  const state = { sport: 'carrom', sortKey: 'points', expanded: false };
+
+  const playerTable = document.querySelector('.player-board');
+  const poolBoard = document.querySelector('#pool-board');
+  const escapeHTML = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const namesHTML = names => names.map(name => `<span>${escapeHTML(name)}</span>`).join('<i aria-hidden="true">&amp;</i><span class="visually-hidden"> and </span>');
+
+  // Pools: each pool ranks on wins, then points (net coin points for carrom)
+  function renderPools(sport, pools) {
+    const entries = entriesFor(sport);
+    const findEntry = label => {
+      const names = String(label).split('&').map(name => name.trim().toLowerCase());
+      return entries.find(entry => entry.names.some(name => names.includes(name.toLowerCase())));
+    };
+    const pointsLabel = { carrom: ['NCP', 'Net coin points'], tt: ['+/−', 'Point difference'] }[sport] || ['Pts', 'Points'];
+    const pointsFirst = sport === 'chess';
+    const isPairs = document.querySelector(`#panel-${sport}`).classList.contains('is-doubles');
+    const unit = count => (isPairs ? (count === 1 ? 'pair' : 'pairs') : (count === 1 ? 'player' : 'players'));
+    const signed = value => (pointsFirst ? String(value) : (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0'));
+
+    poolBoard.innerHTML = Object.entries(pools).map(([poolName, members], p) => {
+      const rows = members.map(member => ({ member, entry: findEntry(member.pair) })).filter(row => row.entry);
+      const order = pointsFirst ? ['points', 'won'] : ['won', 'points'];
+      rows.sort((a, b) => order.reduce((diff, k) => diff || num(b.entry.stats[k]) - num(a.entry.stats[k]), 0));
+      const ranks = rank(rows, row => `${num(row.entry.stats.won)}|${num(row.entry.stats.points)}`);
+      const [label, letter] = poolName.match(/^(.*?)\s*(\S+)$/).slice(1);
+      return `<section class="pool-card" style="--i: ${p}" aria-labelledby="pool-${sport}-${p}">
+        <header class="pool-head">
+          <h3 id="pool-${sport}-${p}">${escapeHTML(label)} <b>${escapeHTML(letter)}</b></h3>
+          <span>${rows.length} ${unit(rows.length)}</span>
+        </header>
+        <table class="player-board pool-table">
+          <caption class="visually-hidden">${SPORT_NAMES[sport]} ${escapeHTML(poolName)} standings</caption>
+          <thead><tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">${isPairs ? 'Pair' : 'Player'}</th><th scope="col" class="pb-stat" title="Played">P</th><th scope="col" class="pb-stat" title="Won">W</th><th scope="col" class="pb-stat" title="${pointsLabel[1]}">${pointsLabel[0]}</th></tr></thead>
+          <tbody>${rows.map(({ member, entry }, i) => {
+            const active = num(entry.stats.played) > 0 || num(entry.stats.won) > 0 || num(entry.stats.points) !== 0;
+            const level = member.level ? `<span class="pool-level${/strong/i.test(member.level) ? ' is-strong' : ''}">${escapeHTML(member.level)}</span>` : '';
+            return `<tr class="pb-row${active && ranks[i] === 1 ? ' is-leader' : ''}" style="--house: var(--hc-${entry.house}); --i: ${i}">
+              <td class="pb-rank">${active ? ranks[i] : '—'}</td>
+              <th scope="row" class="pb-name"><span class="pb-names">${namesHTML(entry.names)}</span><span class="pb-house"><b aria-hidden="true"></b>${HOUSE_NAMES[entry.house]}${level}</span></th>
+              <td class="pb-stat">${num(entry.stats.played)}</td>
+              <td class="pb-stat">${num(entry.stats.won)}</td>
+              <td class="pb-stat is-sorted">${signed(num(entry.stats.points))}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </section>`;
+    }).join('');
+  }
+
+  // Cricket: one card per team, players ranked on runs, then wickets
+  function renderTeams(sport) {
+    const entries = entriesFor(sport);
+    poolBoard.innerHTML = Object.keys(HOUSE_NAMES).map((house, t) => {
+      const rows = entries.filter(entry => entry.house === house).sort((a, b) =>
+        num(b.stats.runs) - num(a.stats.runs) ||
+        num(b.stats.wickets) - num(a.stats.wickets) ||
+        a.names[0].localeCompare(b.names[0]));
+      const ranks = rank(rows, row => `${num(row.stats.runs)}|${num(row.stats.wickets)}`);
+      const totals = rows.reduce((sum, row) => ({ runs: sum.runs + num(row.stats.runs), wickets: sum.wickets + num(row.stats.wickets) }), { runs: 0, wickets: 0 });
+      const crest = document.querySelector(`.hb-row[data-house="${house}"] .standing-swatch`);
+      return `<section class="pool-card squad-card squad-${house}" style="--house: var(--hc-${house}); --i: ${t}" aria-labelledby="team-${sport}-${house}">
+        <header class="pool-head squad-head">
+          <h3 id="team-${sport}-${house}">${crest ? crest.outerHTML : ''}${HOUSE_NAMES[house]}</h3>
+          <span>${rows.length} players</span>
+        </header>
+        <table class="player-board pool-table">
+          <caption class="visually-hidden">${HOUSE_NAMES[house]} cricket players: runs and wickets</caption>
+          <thead><tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">Player</th><th scope="col" class="pb-stat" title="Runs">Runs</th><th scope="col" class="pb-stat" title="Wickets">Wkts</th></tr></thead>
+          <tbody>${rows.map((row, i) => {
+            const active = num(row.stats.runs) > 0 || num(row.stats.wickets) > 0;
+            return `<tr class="pb-row${active && ranks[i] === 1 ? ' is-leader' : ''}" style="--i: ${i}">
+              <td class="pb-rank">${active ? ranks[i] : '—'}</td>
+              <th scope="row" class="pb-name"><span class="pb-names">${namesHTML(row.names)}</span></th>
+              <td class="pb-stat is-sorted">${num(row.stats.runs)}</td>
+              <td class="pb-stat">${num(row.stats.wickets)}</td>
+            </tr>`;
+          }).join('')}</tbody>
+          <tfoot><tr class="squad-total"><td></td><th scope="row">Team total</th><td class="pb-stat">${totals.runs}</td><td class="pb-stat">${totals.wickets}</td></tr></tfoot>
+        </table>
+      </section>`;
+    }).join('');
+  }
+
+  function renderPlayers() {
+    const pools = ((results.pools || {})[state.sport]);
+    const usePools = Boolean(pools && Object.keys(pools).length);
+    const useTeams = state.sport === 'cricket';
+    playerTable.hidden = usePools || useTeams;
+    poolBoard.hidden = !(usePools || useTeams);
+    if (usePools || useTeams) {
+      moreButton.hidden = true;
+      if (useTeams) renderTeams(state.sport);
+      else renderPools(state.sport, pools);
+      return;
+    }
+    const columns = state.sport === 'cricket' ? COLUMNS.cricket : COLUMNS.match;
+    const key = state.sortKey;
+    const tieBreak = columns.map(col => col.key).filter(k => k !== key && k !== 'played');
+    const entries = entriesFor(state.sport).sort((a, b) =>
+      num(b.stats[key]) - num(a.stats[key]) ||
+      tieBreak.reduce((diff, k) => diff || num(b.stats[k]) - num(a.stats[k]), 0) ||
+      a.names[0].localeCompare(b.names[0]));
+    const ranks = rank(entries, entry => columns.map(col => num(entry.stats[col.key])).join('|'));
+    const visible = state.expanded ? entries : entries.slice(0, TOP);
+
+    caption.textContent = `${SPORT_NAMES[state.sport]} player standings`;
+    playerHead.innerHTML = `<tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">${state.sport === 'carrom' || state.sport === 'tt' ? 'Pair' : 'Player'}</th>${columns.map(col =>
+      `<th scope="col" class="pb-stat" aria-sort="${col.key === key ? 'descending' : 'none'}"><button type="button" data-key="${col.key}" title="Sort by ${col.title.toLowerCase()}">${col.label}<span aria-hidden="true">${col.key === key ? '↓' : ''}</span></button></th>`).join('')}</tr>`;
+
+    playerBody.innerHTML = visible.map((entry, i) => {
+      const active = columns.some(col => num(entry.stats[col.key]) > 0);
+      const position = active ? ranks[i] : '—';
+      const leader = active && ranks[i] === 1 ? ' is-leader' : '';
+      const names = namesHTML(entry.names);
+      return `<tr class="pb-row${leader}" style="--house: var(--hc-${entry.house}); --i: ${i}">
+        <td class="pb-rank">${position}</td>
+        <th scope="row" class="pb-name"><span class="pb-names">${names}</span><span class="pb-house"><b aria-hidden="true"></b>${HOUSE_NAMES[entry.house]}</span></th>
+        ${columns.map(col => `<td class="pb-stat${col.key === key ? ' is-sorted' : ''}">${num(entry.stats[col.key])}</td>`).join('')}
+      </tr>`;
+    }).join('');
+
+    moreButton.hidden = entries.length <= TOP;
+    moreButton.textContent = state.expanded ? 'Show top 10' : `Show all ${entries.length}`;
+    moreButton.setAttribute('aria-expanded', String(state.expanded));
+
+    playerHead.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => { state.sortKey = button.dataset.key; renderPlayers(); });
+    });
+  }
+
+  filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      state.sport = button.dataset.sport;
+      state.sortKey = state.sport === 'cricket' ? 'runs' : 'points';
+      state.expanded = false;
+      filterButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      renderPlayers();
+    });
+  });
+  moreButton.addEventListener('click', () => { state.expanded = !state.expanded; renderPlayers(); });
+  renderPlayers();
+
+  // ── Houses / Players switch
+  const boardTabs = Array.from(document.querySelectorAll('.board-switch [role="tab"]'));
+  function selectBoard(tab, moveFocus = false) {
+    boardTabs.forEach(item => {
+      const on = item === tab;
+      item.setAttribute('aria-selected', String(on));
+      item.tabIndex = on ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (moveFocus) tab.focus();
+  }
+  boardTabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectBoard(tab));
+    tab.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      selectBoard(boardTabs[(i + 1) % boardTabs.length], true);
+    });
+  });
+
+  // ── Status line
+  const anyPlayerStats = SPORTS.some(sport => Object.keys(((results.players || {})[sport]) || {}).length);
+  const isLive = Boolean(results.updated) || anyHousePoints || anyPlayerStats;
+  document.querySelector('#board-status').classList.toggle('is-live', isLive);
+  if (isLive) document.querySelector('#board-status-text').textContent = results.updated ? `Updated ${results.updated}` : 'Live';
+
+  // ── Reveal on scroll
+  const board = document.querySelector('.board-section');
+  board.classList.add('is-animated');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        board.classList.add('is-visible');
+        observer.disconnect();
+      }
+    }, { threshold: 0.15 });
+    observer.observe(board);
+  } else {
+    board.classList.add('is-visible');
+  }
+})();

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · MPL Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <header class="masthead dashboard-header">
+    <div class="dashboard-header-inner">
+      <div>
+        <a class="site-link" href="../">← Tournament website</a>
+        <div class="dashboard-brand">
+          <span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span>
+          <h1>MPL Admin</h1>
+        </div>
+      </div>
+      <button id="logout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="admin-shell">
+    <p id="dashboard-status" class="notice" role="status">Checking admin access…</p>
+    <div id="dashboard" hidden>
+      <div class="season-bar">
+        <label id="season-label" for="admin-season">Season</label>
+        <select id="admin-season"></select>
+        <p id="season-name" hidden></p>
+        <button type="button" id="admin-refresh">Refresh data</button>
+      </div>
+      <nav id="admin-nav" aria-label="Tournament administration"></nav>
+      <section id="admin-editor" aria-label="Tournament management"></section>
+    </div>
+  </main>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
