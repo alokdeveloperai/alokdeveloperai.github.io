@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPL Admin · Dashboard</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-heading">
+      <div><a href="../">← Tournament website</a><h1>MPL administration</h1></div>
+      <button id="logout" type="button" hidden>Sign out</button>
+    </header>
+    <p id="dashboard-status" role="status">Checking admin access…</p>
+    <div id="dashboard" hidden>
+      <div class="tournament-controls">
+        <label>Season <select id="admin-season"></select></label>
+        <button type="button" id="new-season">New season</button>
+        <button type="button" id="admin-refresh">Refresh</button>
+      </div>
+      <div id="admin-overview"></div>
+      <div class="admin-workspace">
+        <nav id="admin-nav" aria-label="Tournament management"></nav>
+        <section id="admin-editor" aria-label="Management editor"></section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
