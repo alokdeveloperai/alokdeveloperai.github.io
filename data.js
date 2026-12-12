@@ -39,24 +39,24 @@ window.MPL_RESULTS = {
   pools: {
     carrom: {
       'Pool A': [
-        { pair: 'Anusha Yadav & Pankaj Patel', level: 'Strong' },
-        { pair: 'Suraj Kharsodiya & Ishita Jain', level: 'Strong' },
-        { pair: 'Chetan Mandloi & Ansh Agrawal', level: 'Intermediate' },
+        { pair: 'Anusha Yadav & Pankaj Patel' },
+        { pair: 'Suraj Kharsodiya & Ishita Jain' },
+        { pair: 'Chetan Mandloi & Ansh Agrawal' },
       ],
       'Pool B': [
-        { pair: 'Ajit Sharan & Himanshu Chandrol', level: 'Strong' },
-        { pair: 'Harshita Vaishnav & Ojaswa Dubey', level: 'Strong' },
-        { pair: 'Vinay Panwar & Amit Rai', level: 'Intermediate' },
+        { pair: 'Ajit Sharan & Himanshu Chandrol' },
+        { pair: 'Harshita Vaishnav & Ojaswa Dubey' },
+        { pair: 'Vinay Panwar & Amit Rai' },
       ],
       'Pool C': [
-        { pair: 'Kirtiraj Chouhan & Shivani Soni', level: 'Strong' },
-        { pair: 'Vikas Patidar & Shubham Bansod', level: 'Strong' },
-        { pair: 'Aman Tomar & Priti Vishwakarma', level: 'Intermediate' },
+        { pair: 'Kirtiraj Chouhan & Shivani Soni' },
+        { pair: 'Vikas Patidar & Shubham Bansod' },
+        { pair: 'Aman Tomar & Priti Vishwakarma' },
       ],
       'Pool D': [
-        { pair: 'Kratika Gupta & Prayag Bhawsar', level: 'Strong' },
-        { pair: 'Vanshika Jain & Raj Yadav', level: 'Strong' },
-        { pair: 'Anjali Rathore & Adesh Kumar Vishwakarma', level: 'Intermediate' },
+        { pair: 'Kratika Gupta & Prayag Bhawsar' },
+        { pair: 'Vanshika Jain & Raj Yadav' },
+        { pair: 'Anjali Rathore & Adesh Kumar Vishwakarma' },
       ],
     },
     tt: {

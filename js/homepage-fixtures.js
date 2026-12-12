@@ -54,7 +54,7 @@ function formatRosters(data, lookup) {
     const sport = lookup.sports.get(entry.sport_id)?.code;
     const members = (lookup.members.get(entry.id) || []).flatMap(member => {
       const player = lookup.players.get(member.player_id);
-      return player ? [{ name: player.name, tier: member.tier }] : [];
+      return player ? [{ name: player.name }] : [];
     });
     if (!team || !sport || !members.length) return [];
     const pool = poolByEntry.get(entry.id);

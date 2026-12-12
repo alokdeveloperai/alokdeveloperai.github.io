@@ -116,9 +116,7 @@ const bundledEntries = gamePanels.flatMap(panel => {
   const sport = panel.id.replace('panel-', '');
   return Array.from(panel.querySelectorAll('.roster-col')).flatMap(column => {
     const team = Object.keys(TEAM_NAMES).find(slug => column.classList.contains(`roster-${slug}`));
-    const players = Array.from(column.querySelectorAll('li')).map(item => ({
-      name: item.querySelector('.player-name').textContent.trim(), tier: item.querySelector('.tier')?.textContent
-    }));
+    const players = Array.from(column.querySelectorAll('.player-name'), item => ({ name: item.textContent.trim() }));
     const size = panel.classList.contains('is-doubles') ? 2 : 1;
     return Array.from({ length: Math.ceil(players.length / size) }, (_, index) => {
       const members = players.slice(index * size, (index + 1) * size);
@@ -157,12 +155,6 @@ function rosterPerson(member) {
   button.dataset.player = member.name;
   button.textContent = member.name;
   person.append(avatar, button);
-  if (['A', 'B', 'I'].includes(member.tier)) {
-    const tier = document.createElement('span');
-    tier.className = `tier tier-${member.tier.toLowerCase()}`;
-    tier.textContent = member.tier;
-    person.append(tier);
-  }
   return person;
 }
 

@@ -250,7 +250,6 @@ function renderEntryMembers(form, row, base) {
       const playerOptions = assigned.map(member => [member.player_id, lookup.players.get(member.player_id).name]);
       for (let i = 0; i < (code === 'chess' ? 1 : 2); i += 1) {
         addField(group, pick(`member_${i}`, `Player ${i + 1}`, playerOptions), initialized ? null : prior[i]?.player_id);
-        addField(group, pick(`tier_${i}`, `Player ${i + 1} tier`, choices(['A', 'I', 'B']), true), initialized ? null : prior[i]?.tier);
       }
     }
     if (!assigned.length) group.append(element('p', '', 'Assign players to the team to build its entry.'));
@@ -303,13 +302,14 @@ function readEntityForm(entity, form, row) {
   if (entity === 'entries') {
     const code = lookup.sports.get(values.sport_id)?.code;
     const previous = lookup.members.get(row?.id) || [];
-    const members = code === 'cricket' ? Object.keys(inputs).filter(key => key.startsWith('member_') && inputs[key])
-      .map(key => ({ player_id: key.slice(7), tier: null }))
-      : Array.from({ length: code === 'chess' ? 1 : 2 }, (_, i) => ({ player_id: inputs[`member_${i}`], tier: inputs[`tier_${i}`] }));
-    const unchanged = members.length === previous.length && (code === 'cricket'
-      ? members.every(member => previous.some(prior => prior.player_id === member.player_id))
-      : members.every((member, i) => member.player_id === previous[i].player_id && member.tier === previous[i].tier));
-    if (!row || !unchanged || row.team_id !== values.team_id) values.members = members;
+    const playerIds = code === 'cricket' ? Object.keys(inputs).filter(key => key.startsWith('member_') && inputs[key]).map(key => key.slice(7))
+      : Array.from({ length: code === 'chess' ? 1 : 2 }, (_, i) => inputs[`member_${i}`]);
+    const unchanged = playerIds.length === previous.length && (code === 'cricket'
+      ? playerIds.every(id => previous.some(prior => prior.player_id === id))
+      : playerIds.every((id, i) => id === previous[i].player_id));
+    if (!row || !unchanged || row.team_id !== values.team_id) {
+      values.members = playerIds.map(id => ({ player_id: id, tier: previous.find(member => member.player_id === id)?.tier ?? null }));
+    }
   }
   if (entity === 'scoring_rules') {
     values.options = Object.fromEntries(['max_overs', 'max_wickets', 'best_of', 'win_by'].filter(key => inputs[key] != null)

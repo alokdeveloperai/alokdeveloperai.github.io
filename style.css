@@ -688,7 +688,6 @@ details[open] > summary::after { transform: translateY(-50%) rotate(180deg); }
   letter-spacing: -.05em;
 }
 
-.tier,
 .cricket-only {
   display: inline-grid;
   width: 22px;
@@ -699,9 +698,6 @@ details[open] > summary::after { transform: translateY(-50%) rotate(180deg); }
   border-radius: 50%;
   font: 700 10px var(--mono);
 }
-.tier-a { color: #f18b76; }
-.tier-i { color: #e9c765; }
-.tier-b { color: #83c497; }
 .cross-enter { color: #e9c765; font-size: 12px; cursor: help; }
 .cricket-only { color: #a9c5d8; }
 .no-cricket { color: #b8b6a9; font: 11px var(--mono); text-transform: uppercase; white-space: nowrap; }
