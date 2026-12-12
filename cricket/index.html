@@ -12,21 +12,28 @@
   <link rel="stylesheet" href="scorecard.css">
 </head>
 <body class="cricket-page">
-  <header class="masthead cricket-header">
-    <div class="cricket-wrap">
-      <a class="wordmark" href="../" aria-label="MPL Season 3 homepage">
-        <span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span>
-        <span class="wordmark-name">MPL <b>S03</b></span>
-      </a>
-      <span>Local scoring test</span>
-    </div>
+  <header class="masthead site-masthead">
+    <a class="wordmark" href="../" aria-label="MPL Season 3 home">
+      <span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span>
+      <span class="wordmark-name">Mindpath<br />Premier League</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a href="../admin/dashboard.html">Admin dashboard</a>
+      <a href="#previous-matches">Previous matches</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation">
+      <svg class="lucide lucide-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      <span>Menu</span>
+    </button>
+    <a class="season-link" href="../#top">Season <span>03</span></a>
   </header>
 
-  <main>
+  <p class="cricket-wrap scoring-access" id="scoring-access" role="status">Checking admin access…</p>
+  <main id="scoring-app" hidden>
     <div class="cricket-banner">
       <div class="cricket-wrap cricket-intro">
-        <div><p class="cricket-kicker">Cricket · T10</p><h1 class="section-title">Match <em>scorer.</em></h1></div>
-        <p>Test scores are saved in this browser.</p>
+        <div><p id="cricket-format" class="cricket-kicker">Cricket · T10</p><h1 class="section-title">Match <em>scorer.</em></h1></div>
+        <p>Ball-by-ball scores are saved in this browser.</p>
       </div>
     </div>
     <div class="cricket-wrap cricket-content">
@@ -34,12 +41,34 @@
 
       <section id="setup" class="cricket-panel" aria-labelledby="setup-title">
         <h2 id="setup-title">Set up a match</h2>
+        <div class="playoff-actions">
+          <button id="draw-semifinals" type="button" hidden>Draw semi-finals</button>
+          <button id="refresh-fixtures" type="button">Refresh fixtures</button>
+        </div>
+        <p id="playoff-status" class="cricket-note" role="status"></p>
+        <details id="semifinal-setup" class="delivery-options" hidden>
+          <summary>Set semi-final teams manually</summary>
+          <form id="semifinal-form">
+            <fieldset class="cricket-fields">
+              <legend>Semi-final 1</legend>
+              <label>Team 1 <select name="sf1-team1" required></select></label>
+              <label>Team 2 <select name="sf1-team2" required></select></label>
+            </fieldset>
+            <fieldset class="cricket-fields">
+              <legend>Semi-final 2</legend>
+              <label>Team 1 <select name="sf2-team1" required></select></label>
+              <label>Team 2 <select name="sf2-team2" required></select></label>
+            </fieldset>
+            <button type="submit" class="cricket-primary">Publish semi-final pairings</button>
+            <p id="semifinal-status" class="cricket-note" role="status" hidden></p>
+          </form>
+        </details>
         <form id="setup-form">
           <div class="cricket-fields">
+            <label>Fixture <select name="fixture" required></select></label>
             <label>Batting first <select name="first" required></select></label>
-            <label>Fielding first <select name="second" required></select></label>
+            <label>Overs per innings <input name="overs" type="number" inputmode="numeric" min="1" step="1" value="10" required></label>
           </div>
-          <label class="cricket-check"><input name="freeHits" type="checkbox" checked> Free hit after a no-ball</label>
           <button class="cricket-primary" type="submit" disabled>Set up match</button>
         </form>
       </section>
@@ -52,7 +81,27 @@
           </header>
           <div class="team-totals" id="team-totals"></div>
           <p id="match-situation" class="match-situation" aria-live="polite"></p>
+          <a id="published-fixture" hidden>View in Match Centre</a>
         </section>
+        <details id="squad-options" class="cricket-panel squad-options">
+          <summary>Manage squads</summary>
+          <form id="squad-form">
+            <div class="cricket-fields">
+              <label>Team <select name="team" required></select></label>
+              <label>Player name <input name="player" list="squad-reserves" maxlength="90" required></label>
+            </div>
+            <datalist id="squad-reserves"></datalist>
+            <details class="delivery-more">
+              <summary>Replace a player instead</summary>
+              <div class="cricket-fields">
+                <label>Player to replace <select name="replaces"></select></label>
+              </div>
+            </details>
+            <button type="submit" class="cricket-primary">Add player</button>
+          </form>
+          <p id="squad-feedback" role="status" class="cricket-note"></p>
+          <div id="squad-rosters" class="squad-rosters"></div>
+        </details>
         <div class="cricket-workspace">
           <section class="cricket-panel scoring-panel" aria-labelledby="scoring-title">
             <div class="scoring-head">
@@ -64,41 +113,29 @@
             <form id="lineup-form" hidden></form>
 
             <div id="ball-entry" hidden>
-              <div class="quick-runs" id="quick-runs" role="group" aria-label="Runs off the bat"></div>
-              <details id="ball-options">
-                <summary>Extras, wicket or other runs</summary>
-                <form id="ball-form">
-                  <div class="cricket-fields">
-                    <label>Delivery
-                      <select name="delivery">
-                        <option value="legal">Legal ball</option>
-                        <option value="wide">Wide</option>
-                        <option value="no-ball">No-ball</option>
-                      </select>
-                    </label>
-                    <label id="run-credit">Credit runs to
-                      <select name="credit">
-                        <option value="bat">Batter</option>
-                        <option value="bye">Byes</option>
-                        <option value="leg-bye">Leg byes</option>
-                      </select>
-                    </label>
-                    <label><span id="runs-label">Runs off the ball</span>
-                      <input name="runs" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" required>
-                    </label>
-                    <label>Dismissal
-                      <select name="dismissal"></select>
-                    </label>
-                  </div>
-                  <p id="extra-hint" class="cricket-note" hidden>A one-run penalty is added automatically. This delivery does not count in the over.</p>
-                  <label id="boundary-option" class="cricket-check" hidden>
-                    <input name="boundary" type="checkbox"> Scored as a boundary
-                  </label>
-                  <label id="crossed-option" class="cricket-check">
-                    <input name="crossed" type="checkbox"> Batters change ends on this delivery
-                  </label>
-                  <div class="cricket-fields" id="wicket-fields" hidden></div>
-                  <button type="submit" class="cricket-primary">Record ball</button>
+              <div class="quick-runs" id="quick-runs" role="group" aria-label="Quick ball outcomes"></div>
+              <details id="extras-options" name="ball-outcome" class="delivery-options">
+                <summary>Extras</summary>
+                <div id="quick-extras" class="quick-extras">
+                  <button type="button" data-extra="wide">Wide +1</button>
+                  <button type="button" data-extra="no-ball">No-ball +1</button>
+                </div>
+                <details class="delivery-more">
+                  <summary>Other extras or runs</summary>
+                  <form id="extras-form">
+                    <button type="submit" class="cricket-primary">Record delivery</button>
+                  </form>
+                </details>
+              </details>
+              <details id="wicket-options" name="ball-outcome" class="delivery-options">
+                <summary>Wickets</summary>
+                <form id="wicket-form">
+                  <div class="cricket-fields" id="dismissal-picker"></div>
+                  <div class="cricket-fields" id="wicket-fields"></div>
+                  <details class="delivery-more" id="wicket-delivery">
+                    <summary>Extra or runs on this ball</summary>
+                  </details>
+                  <button type="submit" class="cricket-primary">Record wicket</button>
                 </form>
               </details>
             </div>
@@ -109,17 +146,75 @@
 
           <section class="cricket-panel over-panel" aria-labelledby="over-heading">
             <h2 id="over-heading">Recent overs</h2>
+            <p class="cricket-note" id="edit-hint" hidden>Select a delivery to edit it.</p>
             <div id="over-history"></div>
           </section>
         </div>
 
         <section class="cricket-panel cricket-card" aria-labelledby="card-heading">
-          <div class="scoring-head"><h2 id="card-heading">Scorecard</h2><div id="innings-tabs" role="group" aria-label="Select innings"></div></div>
+          <div class="scoring-head"><h2 id="card-heading" tabindex="-1">Scorecard</h2><div id="innings-tabs" class="innings-tabs" role="group" aria-label="Select innings"></div></div>
           <div id="innings-card"></div>
         </section>
       </div>
+      <section id="previous-matches" class="cricket-panel" aria-labelledby="previous-heading">
+        <h2 id="previous-heading">Previous matches</h2>
+        <p id="previous-empty" class="cricket-note">Completed matches will appear here.</p>
+        <ul id="previous-list"></ul>
+      </section>
     </div>
   </main>
-  <script type="module" src="scorecard.mjs"></script>
+  <dialog id="previous-scorecard" aria-labelledby="previous-match-heading">
+    <div class="scoring-head">
+      <h2 id="previous-match-heading"></h2>
+      <button id="close-previous" type="button">Close</button>
+    </div>
+    <p id="previous-result"></p>
+    <div id="previous-tabs" class="innings-tabs" role="group" aria-label="Select innings"></div>
+    <div id="previous-card"></div>
+  </dialog>
+  <dialog id="delivery-edit" aria-labelledby="edit-heading">
+    <form id="edit-form">
+      <h2 id="edit-heading">Edit delivery</h2>
+      <p id="edit-context" class="cricket-note"></p>
+      <p id="edit-error" class="scoring-error" role="alert" hidden></p>
+      <div id="edit-runs"></div>
+      <div class="cricket-fields" id="edit-dismissal"></div>
+      <div class="cricket-fields" id="edit-wicket-fields"></div>
+      <div class="edit-actions">
+        <button class="cricket-primary" type="submit">Save correction</button>
+        <button id="cancel-edit" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="delivery-fields">
+    <div class="cricket-fields">
+      <label>Delivery
+        <select name="delivery">
+          <option value="legal">Legal ball</option>
+          <option value="wide">Wide</option>
+          <option value="no-ball">No-ball</option>
+        </select>
+      </label>
+      <label class="run-credit">Credit runs to
+        <select name="credit">
+          <option value="bat">Batter</option>
+          <option value="bye">Byes</option>
+          <option value="leg-bye">Leg byes</option>
+        </select>
+      </label>
+      <label><span class="runs-label">Runs off the ball</span>
+        <input name="runs" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" required>
+      </label>
+    </div>
+    <p class="cricket-note extra-hint" hidden>The penalty adds one run. This delivery does not count in the over.</p>
+    <label class="cricket-check boundary-option" hidden>
+      <input name="boundary" type="checkbox"> Scored as a boundary
+    </label>
+    <label class="cricket-check crossed-option">
+      <input name="crossed" type="checkbox"> Batters change ends on this delivery
+    </label>
+  </template>
+  <script src="../js/masthead.js" defer></script>
+  <script type="module" src="access.mjs"></script>
 </body>
 </html>

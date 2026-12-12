@@ -11,12 +11,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="season-home">
+<body>
 
-  <header class="masthead">
+  <header class="masthead site-masthead">
     <a class="wordmark" href="#top" aria-label="MPL Season 3 home">
-      <span class="wordmark-mark">M<span>/</span>P</span>
-      <span class="wordmark-name">MPL <b>S03</b></span>
+      <span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span>
+      <span class="wordmark-name">Mindpath<br />Premier League</span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a href="#fixtures">Fixtures</a>
@@ -30,6 +30,7 @@
       <svg class="lucide lucide-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       <span>Menu</span>
     </button>
+    <a class="season-link" href="#top">Season <span>03</span></a>
   </header>
 
   <main>
@@ -155,7 +156,7 @@
           <button type="button" data-sport="cricket" aria-pressed="false"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg><span>Cricket</span></button>
         </div>
         <div class="fixture-lookup">
-          <label>Team <span class="field-control select-control"><select id="fixture-team"><option value="">All teams</option></select></span></label>
+          <label>Team <span class="field-control"><select id="fixture-team"><option value="">All teams</option></select></span></label>
           <label>Player <span class="field-control search-control"><input id="fixture-player" type="search" placeholder="Search by name" /></span></label>
         </div>
       </div>
@@ -306,7 +307,10 @@
     </div>
 
     <div class="roster-tools">
-      <div class="sport-tabs" role="tablist" aria-label="Choose a game">
+      <div class="sport-tabs" role="tablist" aria-label="Filter players by game">
+      <button class="sport-tab roster-all-tab" id="tab-team" data-sport="team" role="tab" aria-selected="false" aria-controls="panel-team" tabindex="-1" hidden>
+        <span class="sport-tab-label">All players</span>
+      </button>
       <button class="sport-tab active" id="tab-carrom" data-sport="carrom" role="tab" aria-selected="true" aria-controls="panel-carrom">
         <span class="sport-thumb"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg><span class="sport-number">01</span></span>
         <span class="sport-tab-label">Carrom <span class="tab-detail">Doubles</span></span>
@@ -325,6 +329,14 @@
       </button>
       </div>
       <button class="roster-reset" type="button" hidden>All teams <span aria-hidden="true">↗</span></button>
+    </div>
+
+    <div class="sport-panel" id="panel-team" role="tabpanel" aria-labelledby="tab-team" hidden>
+      <div class="sport-header">
+        <h3 id="team-roster-heading"></h3>
+        <p id="team-roster-count"></p>
+      </div>
+      <div class="roster-col team-player-roster" id="team-roster-list"><ul></ul></div>
     </div>
 
     <!-- ── CARROM ── -->
@@ -906,6 +918,7 @@
 
   <script src="data.js"></script>
   <script src="fixtures.js"></script>
+  <script src="js/masthead.js" defer></script>
   <script src="script.js"></script>
   <script type="module" src="js/homepage-fixtures.js"></script>
 </body>

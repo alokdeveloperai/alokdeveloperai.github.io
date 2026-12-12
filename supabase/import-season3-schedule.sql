@@ -1,4 +1,4 @@
--- Apply the fixture metadata migration and draft seed first. Pass fixture_data and an MPL admin actor_id to psql.
+-- Apply the migrations and draft seed first. Pass fixture_data and an MPL admin actor_id to psql.
 begin;
 
 create temporary table mpl_import_source (document jsonb not null) on commit drop;
@@ -111,8 +111,9 @@ begin
   if (select count(*) from public.match_slots where season_id = v_season) <> 86 then
     raise exception 'Expected exactly two slots per match';
   end if;
-  perform mpl_private.audit(v_season,'fixtures.import',v_season,'Imported the posted Season 3 schedule from mpl.mindpath.tech',null,
-    jsonb_build_object('matches',43,'status','scheduled'));
+  perform mpl_private.schedule_season3_cricket(v_season);
+  perform mpl_private.audit(v_season,'fixtures.import',v_season,'Imported the Season 3 schedule, including the cricket playoffs',null,
+    jsonb_build_object('matches',46,'status','scheduled'));
 end $$;
 
 commit;

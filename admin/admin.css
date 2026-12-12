@@ -38,8 +38,9 @@
   padding: .5rem .75rem;
   border: 1px solid var(--edge);
   border-radius: .65rem;
-  background: var(--panel);
+  background-color: var(--panel);
 }
+.admin-page select { padding-inline-end: var(--select-arrow-space); }
 .admin-page button { cursor: pointer; font-weight: 700; transition: background 130ms ease, box-shadow 130ms ease, border-color 130ms ease; }
 .admin-page button:not(:disabled):hover { border-color: var(--ink); }
 .admin-page button:disabled { opacity: .55; cursor: default; }
@@ -116,16 +117,18 @@
 .season-bar button { font-size: .85rem; }
 #admin-refresh { margin-inline-start: auto; }
 #admin-nav { display: flex; align-items: start; flex-wrap: wrap; gap: .35rem .6rem; margin-block: 1.2rem 1rem; }
-#admin-nav button, .more-actions summary {
+#admin-nav button, #admin-nav .scorer-link, .more-actions summary {
   background: transparent;
   border: 1px solid transparent;
   border-radius: .65rem;
   font-size: .9rem;
   padding: .55rem .7rem;
 }
+#admin-nav .scorer-link { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+#admin-nav .scorer-link:hover { border-color: var(--ink); }
 #admin-nav [aria-current="page"] { color: #ffe088; border-color: var(--ink); background: var(--ink); box-shadow: 0 3px 9px #17171328; }
 .more-actions { position: relative; margin-inline-start: auto; }
-.more-actions summary { cursor: pointer; font-weight: 650; }
+.more-actions summary { padding-inline-end: 2rem; cursor: pointer; font-weight: 650; }
 .more-items {
   position: absolute;
   right: 0;
@@ -191,7 +194,7 @@
 @media (max-width: 520px) {
   #admin-refresh { margin-inline-start: 0; }
   #admin-nav { gap: .25rem; }
-  #admin-nav button, .more-actions summary { padding-inline: .45rem; }
+  #admin-nav button, .more-actions summary { padding-inline-start: .45rem; }
   .more-actions { margin-inline-start: 0; }
   .more-items { position: static; margin-top: .2rem; }
 }
@@ -212,7 +215,7 @@
 .season-status[data-state="published"] { background: var(--ink); color: var(--paper); }
 
 #admin-nav { border-bottom: 1px solid var(--rule); margin-block: 1rem; padding-bottom: .65rem; }
-#admin-nav button, .more-actions summary { font: 700 .76rem var(--mono); }
+#admin-nav button, #admin-nav .scorer-link, .more-actions summary { font: 700 .76rem var(--mono); }
 .overview-hero {
   color: var(--paper);
   background:

@@ -1,7 +1,8 @@
 # Fixture source and preview status
 
 - The homepage follows the design and fixture content published by [MPL Season 3](https://mpl.mindpath.tech/#fixtures).
-- The import contains 43 fixtures, 10 pools and 36 pool entries. The fixtures include 15 Carrom, 9 Table Tennis and 19 Chess matches. Cricket fixtures are pending at the source.
+- The schedule contains 46 fixtures, 10 pools and 36 pool entries. It includes 15 Carrom, 9 Table Tennis, 19 Chess and 3 Cricket matches.
+- Cricket has two semi-finals and a final on Saturday, 19 December. Use **Draw semi-finals** or **Set semi-final teams manually** in the scorer. Publish both semi-final results to advance their winners to the final.
 - Every imported match starts Scheduled. Lunch and Tea labels are preserved. The source gives the session labels without clock times.
 - Anusha Yadav is paired with Pankaj Patel for Carrom fixtures M01 and M07.
 - The admin dashboard uses the homepage CSS and offers fixture filters by date, sport and status, a schedule overview, roster management and result previews.

@@ -31,7 +31,7 @@ jobs:
           MPL_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           mkdir _site
-          cp -R index.html style.css script.js data.js fixtures.js assets admin js _site/
+          cp -R index.html style.css script.js data.js fixtures.js assets admin cricket js _site/
           python3 - <<'PY'
           import base64
           import json

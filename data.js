@@ -13,7 +13,6 @@
             Players with no entry show zeros.
 
               carrom, tt, chess   { played: 0, won: 0, points: 0 }
-              cricket             { runs: 0, wickets: 0 }
             How pools rank:
               carrom   wins, then points (points = net coin points)
               tt       wins, then points (points = point difference, +/-)
@@ -25,9 +24,6 @@
   Example:
     carrom: {
       'Vanshika Jain': { played: 2, won: 1, points: 2 },
-    },
-    cricket: {
-      'Alok Chaturvedi': { runs: 24, wickets: 1 },
     },
 */
 window.MPL_RESULTS = {
@@ -89,6 +85,5 @@ window.MPL_RESULTS = {
     carrom: {},
     tt: {},
     chess: {},
-    cricket: {},
   },
 };

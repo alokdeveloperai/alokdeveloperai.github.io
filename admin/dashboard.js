@@ -1,4 +1,5 @@
-import { connect, read } from '../js/supabase-client.js';
+import { read } from '../js/supabase-client.js';
+import { requireAdmin } from '../js/admin-access.js';
 import { describe, element, scoreLabel, statusLabel } from '../js/tournament.js';
 
 const get = id => document.getElementById(id);
@@ -831,19 +832,8 @@ async function run(fn, success = '') {
 }
 
 async function initialize() {
-  client = await connect({ admin: true });
-  if (!(await read(client.auth.getSession())).session) {
-    location.replace('./');
-    return;
-  }
-  if (!await read(client.rpc('mpl_is_admin'))) {
-    await client.auth.signOut({ scope: 'local' });
-    location.replace('./');
-    return;
-  }
-  client.auth.onAuthStateChange(event => {
-    if (event === 'SIGNED_OUT') location.replace('./');
-  });
+  client = await requireAdmin('./');
+  if (!client) return;
   get('logout').hidden = false;
   get('logout').addEventListener('click', () => run(async () => {
     await read(client.auth.signOut({ scope: 'local' }));
@@ -862,6 +852,11 @@ async function initialize() {
     });
     navButton.dataset.entity = name;
     (primarySections.includes(name) ? nav : moreItems).append(navButton);
+    if (name === 'results') {
+      const scorer = element('a', 'scorer-link', 'Cricket Scorer');
+      scorer.href = '../cricket/';
+      nav.append(scorer);
+    }
   }
   nav.append(more);
   document.addEventListener('click', event => {

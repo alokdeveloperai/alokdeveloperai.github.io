@@ -49,7 +49,7 @@ function formatFixtures(data, lookup) {
 
 function formatRosters(data, lookup) {
   const poolByEntry = new Map(data.pool_entries.map(row => [row.entry_id, lookup.pools.get(row.pool_id)?.name]));
-  return data.entries.flatMap(entry => {
+  const entries = data.entries.flatMap(entry => {
     const team = lookup.teams.get(entry.team_id)?.slug;
     const sport = lookup.sports.get(entry.sport_id)?.code;
     const members = (lookup.members.get(entry.id) || []).flatMap(member => {
@@ -61,6 +61,13 @@ function formatRosters(data, lookup) {
     if (sport === 'cricket') return members.map(member => ({ team, sport, pool, members: [member] }));
     return [{ team, sport, pool, members }];
   });
+  const teamMembers = Object.fromEntries(data.teams.map(team => [team.slug, []]));
+  for (const member of data.team_members) {
+    const team = lookup.teams.get(member.team_id);
+    const player = lookup.players.get(member.player_id);
+    if (team && player) teamMembers[team.slug].push(player.name);
+  }
+  return { entries, teamMembers };
 }
 
 const initialStandings = window.MPL_RESULTS || {};
@@ -75,12 +82,26 @@ export function formatStandings(data, lookup = describe(data)) {
     houseTotals[team.slug] = { total: row.total, rank: row.rank };
   }
 
+  const cricketTeams = new Map(data.teams.toSorted((a, b) => a.display_order - b.display_order).map(team => [
+    team.id, { slug: team.slug, name: team.name, played: 0, won: 0, lost: 0, points: houses[team.slug]?.cricket ?? 0 }
+  ]));
   const entryTotals = new Map();
   const tableTennisPoolMargins = new Map();
   for (const result of data.match_results) {
     const match = lookup.matches.get(result.match_id);
     const sport = lookup.sports.get(match?.sport_id)?.code;
-    if (!sport || sport === 'cricket') continue;
+    if (!sport) continue;
+    if (sport === 'cricket') {
+      if (match.status !== 'completed') continue;
+      for (const [i, entryId] of [result.entry_a, result.entry_b].entries()) {
+        const team = cricketTeams.get(lookup.entries.get(entryId)?.team_id);
+        if (!team) continue;
+        team.played += 1;
+        team.won += Number(result.winner_side === i + 1);
+        team.lost += Number(result.winner_side === 2 - i);
+      }
+      continue;
+    }
     const margin = sport === 'tt'
       ? result.details.games.reduce((sum, game) => sum + game.a - game.b, 0)
       : sport === 'carrom' && result.details.coin_basis === 'remaining' ? result.score_b - result.score_a
@@ -135,7 +156,7 @@ export function formatStandings(data, lookup = describe(data)) {
   const newest = [...data.match_results, ...data.point_adjustments].map(row => row.updated_at).sort().at(-1);
   const updated = newest ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short',
     hour: 'numeric', minute: '2-digit', timeZone: data.season.time_zone }).format(new Date(newest)) : '';
-  return { houses, houseTotals, entries, pools, updated };
+  return { houses, houseTotals, cricketTeams: [...cricketTeams.values()], entries, pools, updated };
 }
 
 async function start() {

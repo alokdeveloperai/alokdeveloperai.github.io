@@ -61,6 +61,11 @@ window.MPL_FIXTURES = [
   { id: 'CH17', day: 18, session: 'Lunch', sport: 'chess', stage: 'Semi-final 1', a: 'Pool A qualifier', b: 'Pool C qualifier', tbd: true },
   { id: 'CH18', day: 18, session: 'Lunch', sport: 'chess', stage: 'Semi-final 2', a: 'Pool B qualifier', b: 'Pool D qualifier', tbd: true },
   { id: 'CH19', day: 18, session: 'Tea',   sport: 'chess', stage: 'Grand Final', a: 'CH17 winner', b: 'CH18 winner', tbd: true },
+
+  // ── Cricket · Saturday playoffs
+  { id: 'CR-SF1', day: 19, session: 'Time to be decided', sport: 'cricket', stage: 'Semi-final 1', text: 'Teams to be decided by random draw.', tbd: true },
+  { id: 'CR-SF2', day: 19, session: 'Time to be decided', sport: 'cricket', stage: 'Semi-final 2', text: 'Teams to be decided by random draw.', tbd: true },
+  { id: 'CR-F', day: 19, session: 'Time to be decided', sport: 'cricket', stage: 'Final', a: 'Winner of CR-SF1', b: 'Winner of CR-SF2', tbd: true },
 ];
 
 // Full roster names used to retain the published card labels for matching entries.
