@@ -151,10 +151,10 @@ function entityFields(entity, row) {
     case 'matches': return [sport, field('code', 'Match code'), pick('stage', 'Stage', choices(stages)),
       pick('pool_id', 'Pool for pool-stage matches', pools, true), field('match_date', 'Match date', 'date', { optional: true }),
       field('starts_at', 'Time', 'time', { optional: true }),
-      field('session_label', 'Published session label (Lunch or Tea)', 'text', { optional: true }),
+      pick('session_label', 'Session', choices([...new Set(['Lunch', 'Tea', row?.session_label].filter(Boolean))]), true),
       field('stage_label', 'Published stage label', 'text', { optional: true }),
       field('fixture_note', 'Fixture note', 'text', { optional: true }),
-      pick('session_id', 'Session', records('schedule_sessions', item => `${item.session_date} · ${item.name}`), true),
+      pick('session_id', 'Scheduled time block', records('schedule_sessions', item => `${item.session_date} · ${item.name}`), true),
       pick('status', 'Status', Object.entries(statusLabel).filter(([key]) => key !== 'completed')),
       reason('Reason for any manual slot assignment')];
     case 'scoring_rules': return [sport, pick('stage', 'Stage', choices(['all', ...stages])),
