@@ -1,9 +1,8 @@
 import { connect, read } from './supabase-client.js';
-import { describe, scoreLabel, statusLabel } from './tournament.js';
+import { describe, scoreLabel } from './tournament.js';
 
 const initial = window.MPL_FIXTURES || [];
 const publishedFixtures = new Map(initial.map((entry, index) => [entry.id, { entry, index }]));
-const publishedSides = window.MPL_FIXTURE_ENTRIES || {};
 
 function formatFixtures(data, lookup) {
   const sessions = new Map(data.schedule_sessions.map(session => [session.id, session]));
@@ -13,21 +12,20 @@ function formatFixtures(data, lookup) {
     (publishedFixtures.get(a.code)?.index ?? Infinity) - (publishedFixtures.get(b.code)?.index ?? Infinity)
     || (a.starts_at || '99:00').localeCompare(b.starts_at || '99:00')
     || a.code.localeCompare(b.code, 'en', { numeric: true })).map(row => {
-    const initialCard = publishedFixtures.get(row.code)?.entry;
-    const sides = lookup.slots.get(row.id) || [];
+    const slots = lookup.slots.get(row.id) || [];
     const result = results.get(row.id);
     const sport = lookup.sports.get(row.sport_id)?.code;
-    const names = sides.map((slot, index) => {
-      const display = initialCard?.[index === 0 ? 'a' : 'b'];
-      if (slot.resolved_entry_id) {
-        const name = lookup.entryName(slot.resolved_entry_id);
-        return publishedSides[row.code]?.[index] === name && display ? display : name;
-      }
-      if (slot.source_match_id && display === `${lookup.matches.get(slot.source_match_id)?.code} ${slot.source}`) return display;
-      if (slot.source_pool_id && slot.pool_rank === 1 && display?.startsWith(`${lookup.pools.get(slot.source_pool_id)?.name} `)) return display;
-      return lookup.slotName(slot);
+    const sides = slots.map(slot => {
+      const entry = lookup.entries.get(slot.resolved_entry_id);
+      const team = entry && lookup.teams.get(entry.team_id);
+      const players = (lookup.members.get(entry?.id) || []).map(member => lookup.players.get(member.player_id)?.name).filter(Boolean);
+      return { name: lookup.slotName(slot), team: team?.slug, teamName: team?.name, players };
     });
-    const undecided = sides.length !== 2 || sides.some(slot => !slot.resolved_entry_id);
+    const references = slots.flatMap(slot => {
+      if (slot.source_match_id) return [`${slot.source === 'winner' ? 'Winner' : 'Loser'} of ${lookup.matches.get(slot.source_match_id)?.code}`];
+      if (slot.source_pool_id) return [`${lookup.pools.get(slot.source_pool_id)?.name} qualifier ${slot.pool_rank}`];
+      return [];
+    });
     const score = result && (sport === 'cricket'
       ? `${scoreLabel(sport, result, 'a')} – ${scoreLabel(sport, result, 'b')}`
       : `${result.score_a}–${result.score_b}${sport === 'carrom' && result.details.coin_basis === 'remaining' ? ' coins remaining' : ''}`);
@@ -35,16 +33,33 @@ function formatFixtures(data, lookup) {
     return {
       id: row.code,
       day: row.match_date ? Number(row.match_date.slice(-2)) : null,
-      session: sessions.get(row.session_id)?.name || row.session_label || row.starts_at?.slice(0, 5) || 'Time to be decided',
+      session: row.session_label || sessions.get(row.session_id)?.name || row.starts_at?.slice(0, 5) || 'Time to be decided',
       sport,
       stage: row.stage_label || (row.pool_id ? lookup.pools.get(row.pool_id)?.name : row.stage),
-      a: names[0] || 'To be decided',
-      b: names[1] || 'To be decided',
-      text: sides.every(slot => !slot.resolved_entry_id) ? row.fixture_note : null,
-      tbd: undecided,
+      round: row.stage,
+      status: row.status,
+      sides,
+      references,
+      text: slots.every(slot => !slot.resolved_entry_id) ? row.fixture_note : null,
       winner: result?.winner_side === 1 ? 'a' : result?.winner_side === 2 ? 'b' : '',
-      score: resultText || (row.status !== 'scheduled' ? statusLabel[row.status] : '')
+      score: resultText || ''
     };
+  });
+}
+
+function formatRosters(data, lookup) {
+  const poolByEntry = new Map(data.pool_entries.map(row => [row.entry_id, lookup.pools.get(row.pool_id)?.name]));
+  return data.entries.flatMap(entry => {
+    const team = lookup.teams.get(entry.team_id)?.slug;
+    const sport = lookup.sports.get(entry.sport_id)?.code;
+    const members = (lookup.members.get(entry.id) || []).flatMap(member => {
+      const player = lookup.players.get(member.player_id);
+      return player ? [{ name: player.name, tier: member.tier }] : [];
+    });
+    if (!team || !sport || !members.length) return [];
+    const pool = poolByEntry.get(entry.id);
+    if (sport === 'cricket') return members.map(member => ({ team, sport, pool, members: [member] }));
+    return [{ team, sport, pool, members }];
   });
 }
 
@@ -106,9 +121,8 @@ export function formatStandings(data, lookup = describe(data)) {
     const pool = lookup.pools.get(row.pool_id);
     const sport = lookup.sports.get(pool.sport_id)?.code;
     const pair = lookup.entryName(row.entry_id);
-    const original = initialStandings.pools?.[sport]?.[pool.name]?.find(item => item.pair === pair);
     const rows = ((pools[sport] ||= {})[pool.name] ||= []);
-    rows.push({ pair, entryId: row.entry_id, level: original?.level,
+    rows.push({ pair, entryId: row.entry_id, qualification: row.qualification_status,
       stats: {
         played: row.played, won: row.won,
         ...(sport === 'chess' ? { points: row.points } : {
@@ -140,17 +154,20 @@ async function start() {
       if (current !== request) return;
       let fixtures = initial;
       let results = initialStandings;
+      let rosters = null;
       if (data?.season.published) {
         const lookup = describe(data);
         fixtures = formatFixtures(data, lookup);
         results = formatStandings(data, lookup);
+        rosters = formatRosters(data, lookup);
       }
-      const payload = JSON.stringify({ fixtures, results });
+      const payload = JSON.stringify({ fixtures, results, rosters });
       loadedRevision = data?.season.published ? `${data.season.id}:${data.season.revision}` : null;
       if (payload === last) return;
       last = payload;
       document.dispatchEvent(new CustomEvent('mpl:fixtures', { detail: fixtures }));
       document.dispatchEvent(new CustomEvent('mpl:results', { detail: results }));
+      document.dispatchEvent(new CustomEvent('mpl:rosters', { detail: rosters }));
     } catch (error) {
       console.warn('Unable to refresh fixtures and results from Supabase.', error.message);
     }

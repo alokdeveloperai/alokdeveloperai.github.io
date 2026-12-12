@@ -11,32 +11,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="season-home">
 
   <header class="masthead">
     <a class="wordmark" href="#top" aria-label="MPL Season 3 home">
       <span class="wordmark-mark">M<span>/</span>P</span>
-      <span class="wordmark-name">Mindpath<br />Premier League</span>
+      <span class="wordmark-name">MPL <b>S03</b></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-      <a href="#teams">The teams</a>
-      <a href="#rosters">The players</a>
-      <a href="#schedule">The dates</a>
-      <a href="#rules">The rules</a>
+      <a href="#fixtures">Fixtures</a>
       <a href="#leaderboard">Leaderboard</a>
-      <a href="#champions">Champions</a>
+      <a href="#teams">Teams</a>
+      <a href="#rosters">Players</a>
+      <a href="#rules">Rules</a>
+      <a href="#champions">Hall of Fame</a>
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation">
       <svg class="lucide lucide-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       <span>Menu</span>
     </button>
-    <a class="season-link" href="#top">Season <span>03</span></a>
   </header>
 
+  <main>
   <!-- ═══════════ HERO ═══════════ -->
   <section class="hero" id="top">
     <div class="hero-content">
-      <p class="eyebrow"><span class="eyebrow-mark"></span> Mindpath presents <span class="eyebrow-slash">/</span> Season three</p>
+      <p class="eyebrow"><span class="eyebrow-mark"></span> Mindpath presents · Season 03</p>
       <h1 class="hero-title">
         <span class="hero-line">MINDPATH</span>
         <span class="hero-line hero-serif">PREMIER</span>
@@ -44,11 +44,14 @@
       </h1>
       <p class="hero-dates" aria-label="14 to 19 December 2026, Monday to Saturday, Indore">
         <span class="hero-dates-range" aria-hidden="true">14<i></i>19 Dec</span>
-        <span class="hero-dates-meta" aria-hidden="true"><b>2026</b>Mon — Sat · Indore</span>
+        <span class="hero-dates-meta" aria-hidden="true"><b>2026</b>Mon – Sat · Indore</span>
       </p>
       <div class="hero-bottom">
-        <p class="hero-tagline">Four teams. Four games.<br /><strong>One office, in play.</strong></p>
-        <a href="#teams" class="hero-cta">Find your side <span aria-hidden="true">↘</span></a>
+        <p class="hero-tagline">Four teams. Four games.<br /><strong>One champion.</strong></p>
+        <div class="hero-actions">
+          <a href="#fixtures" class="hero-cta">View Fixtures <span aria-hidden="true">↓</span></a>
+          <a href="#leaderboard" class="hero-cta">Leaderboard <span aria-hidden="true">↘</span></a>
+        </div>
       </div>
     </div>
     <div class="hero-visual">
@@ -128,11 +131,125 @@
     </div>
   </section>
 
+  <!-- ═══════════ SCHEDULE ═══════════ -->
+  <section class="schedule-section" id="schedule">
+    <div class="fixtures" id="fixtures">
+      <div class="match-centre-heading">
+        <h2 class="section-title">Match <em>Centre.</em></h2>
+        <p class="section-sub">Fixtures, scores and results across all four games.</p>
+      </div>
+      <div class="date-options" role="group" aria-label="Select a tournament date">
+        <button type="button" data-day="14" aria-label="Monday, 14 December 2026, day 1" aria-pressed="true"><span class="dow">Mon</span><span class="dnum">14</span><span class="dday">Day 1</span></button>
+        <button type="button" data-day="15" aria-label="Tuesday, 15 December 2026, day 2" aria-pressed="false"><span class="dow">Tue</span><span class="dnum">15</span><span class="dday">Day 2</span></button>
+        <button type="button" data-day="16" aria-label="Wednesday, 16 December 2026, day 3" aria-pressed="false"><span class="dow">Wed</span><span class="dnum">16</span><span class="dday">Day 3</span></button>
+        <button type="button" data-day="17" aria-label="Thursday, 17 December 2026, day 4" aria-pressed="false"><span class="dow">Thu</span><span class="dnum">17</span><span class="dday">Day 4</span></button>
+        <button type="button" data-day="18" aria-label="Friday, 18 December 2026, day 5" aria-pressed="false"><span class="dow">Fri</span><span class="dnum">18</span><span class="dday">Day 5</span></button>
+        <button type="button" data-day="19" aria-label="Saturday, 19 December 2026, day 6" aria-pressed="false"><span class="dow">Sat</span><span class="dnum">19</span><span class="dday">Day 6</span></button>
+      </div>
+      <div class="fixture-toolbar">
+        <div class="fixtures-filter" role="group" aria-label="Filter fixtures by game">
+          <button type="button" data-sport="all" aria-pressed="true">All Games</button>
+          <button type="button" data-sport="carrom" aria-pressed="false"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg><span>Carrom</span></button>
+          <button type="button" data-sport="tt" aria-pressed="false" aria-label="Table tennis"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg><span>TT</span></button>
+          <button type="button" data-sport="chess" aria-pressed="false"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg><span>Chess</span></button>
+          <button type="button" data-sport="cricket" aria-pressed="false"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg><span>Cricket</span></button>
+        </div>
+        <div class="fixture-lookup">
+          <label>Team <span class="field-control select-control"><select id="fixture-team"><option value="">All teams</option></select></span></label>
+          <label>Player <span class="field-control search-control"><input id="fixture-player" type="search" placeholder="Search by name" /></span></label>
+        </div>
+      </div>
+      <div class="fixtures-head">
+        <h3 class="fixtures-title" id="fixtures-title">Monday, 14 December</h3>
+        <p id="selected-summary" role="status"></p>
+      </div>
+      <div class="fixtures-body" id="fixtures-body" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ LEADERBOARD ═══════════ -->
+  <section class="board-section" id="leaderboard">
+    <div class="board-heading">
+      <div>
+        <h2 class="section-title">Leaderboard.</h2>
+      </div>
+      <p class="board-status" id="board-status"><span class="board-dot" aria-hidden="true"></span><span id="board-status-text">Points go live on 14 Dec</span></p>
+    </div>
+
+    <div class="board-switch" role="tablist" aria-label="Leaderboard view">
+      <button type="button" role="tab" id="board-tab-houses" aria-selected="true" aria-controls="board-houses">Team Standings</button>
+      <button type="button" role="tab" id="board-tab-players" aria-selected="false" aria-controls="board-players" tabindex="-1">Pool Standings</button>
+      <button type="button" role="tab" id="board-tab-brackets" aria-selected="false" aria-controls="board-brackets" tabindex="-1">Tournament Brackets</button>
+    </div>
+
+    <div class="board-panel" id="board-houses" role="tabpanel" aria-labelledby="board-tab-houses">
+      <table class="house-board">
+        <caption class="visually-hidden">Team standings by game and total</caption>
+        <thead>
+          <tr><th scope="col" class="hb-rank">#</th><th scope="col" class="hb-house">Team</th><th scope="col" class="hb-sport"><span class="hb-ico" title="Carrom"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg></span><span class="hb-label">Carrom</span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Table tennis"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg></span><span class="hb-label"><abbr title="Table tennis">TT</abbr></span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Chess"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg></span><span class="hb-label">Chess</span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Cricket"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg></span><span class="hb-label">Cricket</span></th><th scope="col" class="hb-total">Total</th></tr>
+        </thead>
+        <tbody id="house-rows">
+          <tr class="hb-row" data-house="wanda" style="--house: var(--hc-wanda)">
+            <td class="hb-rank">—</td>
+            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch wanda"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M8 48c7-5 15-8 24-8s17 3 24 8" /><path d="M11 44 17 17l9 15 6-26 6 26 9-15 6 27" /><path class="fill" d="M32 26l3.5 5-3.5 5-3.5-5Z" /><path d="M6 6v6M3 9h6M58 6v6M55 9h6" /></svg></i><span class="hb-name">Wanda<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
+            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
+            <td class="hb-total">0</td>
+          </tr>
+          <tr class="hb-row" data-house="thor" style="--house: var(--hc-thor)">
+            <td class="hb-rank">—</td>
+            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch thor"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><g transform="rotate(-24 32 32)"><rect x="13" y="8" width="38" height="20" rx="3" /><path d="M20 8v20M44 8v20" /><rect x="28.5" y="28" width="7" height="25" rx="2" /><path d="M28.5 36h7M28.5 42h7M28.5 48h7M32 53v4" /><circle cx="32" cy="59.5" r="2.5" /></g><path class="fill" d="M54 26l-9 13h6l-5 11 11-15h-6l5-9Z" /></svg></i><span class="hb-name">Thor<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
+            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
+            <td class="hb-total">0</td>
+          </tr>
+          <tr class="hb-row" data-house="ironman" style="--house: var(--hc-ironman)">
+            <td class="hb-rank">—</td>
+            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch ironman"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" /><circle cx="32" cy="32" r="17" /><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5" /><path d="M32 21l9.5 16.5h-19Z" /></svg></i><span class="hb-name">Ironman<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
+            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
+            <td class="hb-total">0</td>
+          </tr>
+          <tr class="hb-row" data-house="loki" style="--house: var(--hc-loki)">
+            <td class="hb-rank">—</td>
+            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch loki"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M20 58V36c0-8 5-14 12-14s12 6 12 14v22" /><path d="M26 58V40c0-4 2.7-7 6-7s6 3 6 7v18" /><path d="M23 27C14 24 8 15 9 3c4 9 9 13 16 15M41 27c9-3 15-12 14-24-4 9-9 13-16 15" /><path d="M20 46h6M38 46h6" /></svg></i><span class="hb-name">Loki<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
+            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
+            <td class="hb-total">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="board-panel" id="board-players" role="tabpanel" aria-labelledby="board-tab-players" hidden>
+      <div class="board-filters" role="group" aria-label="Choose a game">
+        <button type="button" data-sport="carrom" aria-pressed="true"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg><span>Carrom</span></button><button type="button" data-sport="tt" aria-pressed="false"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg><span>Table tennis</span></button><button type="button" data-sport="chess" aria-pressed="false"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg><span>Chess</span></button><button type="button" data-sport="cricket" aria-pressed="false"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg><span>Cricket</span></button>
+      </div>
+      <table class="player-board">
+        <caption class="visually-hidden" id="player-board-caption">Carrom player standings</caption>
+        <thead id="player-head"></thead>
+        <tbody id="player-rows"></tbody>
+      </table>
+      <button type="button" class="board-more" id="board-more" hidden></button>
+      <div class="pool-board" id="pool-board" hidden></div>
+    </div>
+
+    <div class="board-panel" id="board-brackets" role="tabpanel" aria-labelledby="board-tab-brackets" hidden>
+      <div class="bracket-toolbar">
+        <label for="bracket-sport">Game</label>
+        <select id="bracket-sport">
+          <option value="carrom">Carrom</option>
+          <option value="tt">Table tennis</option>
+          <option value="chess">Chess</option>
+          <option value="cricket">Cricket</option>
+        </select>
+      </div>
+      <div class="bracket-grid" id="bracket-matches" aria-live="polite"></div>
+    </div>
+
+    <p class="board-note">Results are added by the game coordinators after each match. Ties share a position.</p>
+  </section>
+
   <!-- ═══════════ TEAMS OVERVIEW ═══════════ -->
   <section class="teams-section" id="teams">
     <div class="section-heading">
-      <p class="section-index">01 <span>/</span> The line-up</p>
-      <h2 class="section-title">Pick your<br /><em>colours.</em></h2>
+      <h2 class="section-title">The <em>teams.</em></h2>
       <p class="section-sub">Four sides, built from the same team. <br />Choose a squad to meet its players.</p>
     </div>
 
@@ -175,13 +292,21 @@
   <!-- ═══════════ SPORTS ROSTERS ═══════════ -->
   <section class="rosters-section" id="rosters">
     <div class="roster-intro">
-      <p class="section-index">02 <span>/</span> The players</p>
-      <h2 class="section-title">Different games.<br /><em>One team.</em></h2>
-      <p class="section-sub">Find your people across the board, table <br />and pitch.</p>
+      <h2 class="section-title">Players <em>&amp; Pairings.</em></h2>
+    </div>
+
+    <div class="player-finder">
+      <label for="player-search">Find your name</label>
+      <div class="field-control search-control">
+        <input id="player-search" type="search" placeholder="Search by first or last name" aria-controls="player-search-results" />
+      </div>
+      <p id="player-search-status" role="status"></p>
+      <ul id="player-search-results" hidden></ul>
+      <div id="player-profile" hidden></div>
     </div>
 
     <div class="roster-tools">
-      <div class="sport-tabs" role="tablist" aria-label="Choose a sport">
+      <div class="sport-tabs" role="tablist" aria-label="Choose a game">
       <button class="sport-tab active" id="tab-carrom" data-sport="carrom" role="tab" aria-selected="true" aria-controls="panel-carrom">
         <span class="sport-thumb"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg><span class="sport-number">01</span></span>
         <span class="sport-tab-label">Carrom <span class="tab-detail">Doubles</span></span>
@@ -315,18 +440,18 @@
         <div class="roster-col roster-wanda">
           <h4>Wanda</h4>
           <ul>
-            <li><span class="player-name">Vikash Kushwaha</span><span class="tier tier-a">A</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Raj Yadav</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Ojaswa Dubey</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
+            <li><span class="player-name">Vikash Kushwaha</span><span class="tier tier-a">A</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Raj Yadav</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Ojaswa Dubey</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
             <li><span class="player-name">Alok Chaturvedi</span><span class="tier tier-i">I</span></li>
           </ul>
         </div>
         <div class="roster-col roster-thor">
           <h4>Thor</h4>
           <ul>
-            <li><span class="player-name">Suraj Choudhary</span><span class="tier tier-a">A</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Aman Tomar</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Sagar Sain</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
+            <li><span class="player-name">Suraj Choudhary</span><span class="tier tier-a">A</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Aman Tomar</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Sagar Sain</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
             <li><span class="player-name">Vivek Patidar</span><span class="tier tier-i">I</span></li>
           </ul>
         </div>
@@ -334,22 +459,21 @@
           <h4>Ironman</h4>
           <ul>
             <li><span class="player-name">Lavish Dani</span><span class="tier tier-a">A</span></li>
-            <li><span class="player-name">Adesh Kumar Vishwakarma</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Mayank Tamrkar</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Nikhil Pathade</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
+            <li><span class="player-name">Adesh Kumar Vishwakarma</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Mayank Tamrkar</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Nikhil Pathade</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
           </ul>
         </div>
         <div class="roster-col roster-loki">
           <h4>Loki</h4>
           <ul>
             <li><span class="player-name">Ashish Sharma</span><span class="tier tier-a">A</span></li>
-            <li><span class="player-name">Mohit Patidar</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Aman Patel</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
-            <li><span class="player-name">Harshwardhan Songirkar</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom/TT">*</span></li>
+            <li><span class="player-name">Mohit Patidar</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Aman Patel</span><span class="tier tier-i">I</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
+            <li><span class="player-name">Harshwardhan Songirkar</span><span class="tier tier-b">B</span><span class="cross-enter" title="Also in Carrom or Table tennis">*</span></li>
           </ul>
         </div>
       </div>
-      <p class="legend-note"><span class="cross-enter">*</span> = Also competing in Carrom or Table Tennis</p>
     </div>
 
     <!-- ── CRICKET ── -->
@@ -368,9 +492,7 @@
             <li><span class="player-name">Ojaswa Dubey</span></li>
             <li><span class="player-name">Pankaj Patel</span></li>
             <li><span class="player-name">Raj Yadav</span></li>
-            <li><span class="player-name">Rohit Patidar</span><span class="no-cricket">No cricket</span></li>
             <li><span class="player-name">Suyash Tripathi</span></li>
-            <li><span class="player-name">Trashika Mukati</span><span class="no-cricket">No cricket</span></li>
             <li><span class="player-name">Vanshika Jain</span></li>
             <li><span class="player-name">Vikash Kushwaha</span></li>
             <li><span class="player-name">Vishal Parmar</span></li>
@@ -385,7 +507,6 @@
             <li><span class="player-name">Gurusharan Singh Rajput</span></li>
             <li><span class="player-name">Himanshu Chandrol</span></li>
             <li><span class="player-name">Kratika Gupta</span></li>
-            <li><span class="player-name">Priti Vishwakarma</span><span class="no-cricket">No cricket</span></li>
             <li><span class="player-name">Prayag Bhawsar</span></li>
             <li><span class="player-name">Rohan Sohani</span></li>
             <li><span class="player-name">Sagar Sain</span></li>
@@ -399,7 +520,6 @@
             <li><span class="player-name">Adesh Kumar Vishwakarma</span></li>
             <li><span class="player-name">Anjali Rathore</span></li>
             <li><span class="player-name">Ansh Agrawal</span></li>
-            <li><span class="player-name">Chetan Mandloi</span><span class="no-cricket">No cricket</span></li>
             <li><span class="player-name">Divya Singhal</span></li>
             <li><span class="player-name">Karishma Saklecha</span></li>
             <li><span class="player-name">Lavish Dani</span></li>
@@ -418,7 +538,6 @@
             <li><span class="player-name">Gopal Kharsodiya</span></li>
             <li><span class="player-name">Harshwardhan Songirkar</span></li>
             <li><span class="player-name">Ishita Jain</span></li>
-            <li><span class="player-name">Kirtiraj Chouhan</span><span class="no-cricket">No cricket</span></li>
             <li><span class="player-name">Mohit Patidar</span></li>
             <li><span class="player-name">Shivani Soni</span></li>
             <li><span class="player-name">Suraj Kharsodiya</span></li>
@@ -426,74 +545,13 @@
           </ul>
         </div>
       </div>
-      <p class="legend-note"><span class="cricket-only">C</span> = Cricket-only addition (not in indoor sports)</p>
-    </div>
-  </section>
-
-  <!-- ═══════════ SCHEDULE ═══════════ -->
-  <section class="schedule-section" id="schedule">
-    <div class="schedule-inner">
-      <div class="schedule-copy">
-        <p class="section-index">03 <span>/</span> Save the week</p>
-        <h2 class="section-title">Six days.<br /><em>All in.</em></h2>
-        <p class="section-sub">Carrom, table tennis and chess fixtures are out.<br />Matches run in the lunch and tea breaks.</p>
-        <div class="countdown">
-          <p class="countdown-label" id="countdown-label">Until play begins</p>
-          <div class="countdown-tiles" id="countdown-tiles" role="timer" aria-label="Countdown to 14 December 2026">
-            <span><b id="cd-days">00</b><i>Days</i></span>
-            <span><b id="cd-hours">00</b><i>Hours</i></span>
-            <span><b id="cd-mins">00</b><i>Mins</i></span>
-            <span><b id="cd-secs">00</b><i>Secs</i></span>
-          </div>
-          <p class="countdown-status" id="countdown-status" hidden></p>
-        </div>
-      </div>
-      <div class="schedule-detail">
-        <div class="date-board" aria-label="Tournament dates: 14 to 19 December 2026">
-          <span class="date-board-kicker">Season 03 · Tournament week</span>
-          <span class="date-board-range">14<span class="range-dash" aria-hidden="true"></span><span class="visually-hidden"> to </span>19</span>
-          <span class="date-board-month">December <b>2026</b></span>
-          <span class="date-board-foot">Monday <i>through</i> Saturday</span>
-        </div>
-        <div class="date-selector">
-          <p class="date-selector-label">Pick a day <span>Tap a day to see what’s on</span></p>
-          <div class="date-options" role="group" aria-label="Select a tournament date">
-            <button type="button" data-day="14" aria-label="Monday, 14 December 2026, day 1" aria-pressed="true"><span class="dow">Mon</span><span class="dnum">14</span><span class="dday">Day 1</span></button>
-            <button type="button" data-day="15" aria-label="Tuesday, 15 December 2026, day 2" aria-pressed="false"><span class="dow">Tue</span><span class="dnum">15</span><span class="dday">Day 2</span></button>
-            <button type="button" data-day="16" aria-label="Wednesday, 16 December 2026, day 3" aria-pressed="false"><span class="dow">Wed</span><span class="dnum">16</span><span class="dday">Day 3</span></button>
-            <button type="button" data-day="17" aria-label="Thursday, 17 December 2026, day 4" aria-pressed="false"><span class="dow">Thu</span><span class="dnum">17</span><span class="dday">Day 4</span></button>
-            <button type="button" data-day="18" aria-label="Friday, 18 December 2026, day 5" aria-pressed="false"><span class="dow">Fri</span><span class="dnum">18</span><span class="dday">Day 5</span></button>
-            <button type="button" data-day="19" aria-label="Saturday, 19 December 2026, day 6" aria-pressed="false"><span class="dow">Sat</span><span class="dnum">19</span><span class="dday">Day 6</span></button>
-          </div>
-          <div class="date-update" aria-live="polite" aria-atomic="true">
-            <svg class="lucide lucide-calendar-days" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" /></svg>
-            <p><span class="date-update-day" id="selected-day">Day 1 of 6</span><strong id="selected-date">Monday, 14 December 2026</strong><span id="selected-summary">Fixtures and timings will be announced soon.</span></p>
-            <a class="date-update-link" href="#fixtures">See fixtures <span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="fixtures" id="fixtures">
-      <div class="fixtures-head">
-        <div>
-          <p class="fixtures-kicker">The fixtures</p>
-          <h3 class="fixtures-title" id="fixtures-title">Monday, 14 December</h3>
-        </div>
-        <div class="fixtures-filter" role="group" aria-label="Show fixtures for">
-          <button type="button" data-sport="all" aria-pressed="true"><span>All games</span></button><button type="button" data-sport="carrom" aria-pressed="false"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg><span>Carrom</span></button><button type="button" data-sport="tt" aria-pressed="false"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg><span>Table tennis</span></button><button type="button" data-sport="chess" aria-pressed="false"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg><span>Chess</span></button>
-        </div>
-      </div>
-      <div class="fixtures-body" id="fixtures-body" aria-live="polite"></div>
-      <p class="fixtures-note">Carrom matches have a 20-minute slot, and each pair plays at most one match a day. Cricket fixtures will be shared separately.</p>
     </div>
   </section>
 
   <!-- ═══════════ RULES ═══════════ -->
   <section class="rules-section" id="rules">
     <div class="rules-heading">
-      <p class="section-index">04 <span>/</span> The rules</p>
-      <h2 class="section-title">Play fair.<br /><em>Play hard.</em></h2>
+      <h2 class="section-title">Rules <em>&amp; Format.</em></h2>
       <p class="section-sub">How the games are played, scored and settled. <br />The referee’s decision is final.</p>
     </div>
 
@@ -738,101 +796,7 @@
       </article>
     </div>
 
-    <div class="rules-note">
-      <div class="rules-note-copy">
-        <p class="rules-note-kicker"><span aria-hidden="true">?</span> Need a hand</p>
-        <h3>Questions about your team or pair?</h3>
-        <p>Talk to the coordinators for that game. They’ll sort it out.</p>
-      </div>
-      <ul class="coord-cards" aria-label="Game coordinators">
-        <li class="coord-card">
-          <svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg>
-          <span class="coord-sport">Carrom</span>
-          <span class="coord-names">Himanshu <i>&amp;</i> Harshita</span>
-        </li>
-        <li class="coord-card">
-          <svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg>
-          <span class="coord-sport">Table tennis</span>
-          <span class="coord-names">Raj <i>&amp;</i> Suraj Choudhary</span>
-        </li>
-        <li class="coord-card">
-          <svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg>
-          <span class="coord-sport">Chess</span>
-          <span class="coord-names">Ashish <i>&amp;</i> Alok</span>
-        </li>
-        <li class="coord-card">
-          <svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg>
-          <span class="coord-sport">Cricket</span>
-          <span class="coord-names">Vanshika <i>&amp;</i> Aman Tomar</span>
-        </li>
-      </ul>
-    </div>
-  </section>
 
-  <!-- ═══════════ LEADERBOARD ═══════════ -->
-  <section class="board-section" id="leaderboard">
-    <div class="board-heading">
-      <div>
-        <p class="section-index">05 <span>/</span> Leaderboard</p>
-        <h2 class="section-title">Who’s on top.<br /><em>Every point counts.</em></h2>
-      </div>
-      <p class="board-status" id="board-status"><span class="board-dot" aria-hidden="true"></span><span id="board-status-text">Points go live on 14 Dec</span></p>
-    </div>
-
-    <div class="board-switch" role="tablist" aria-label="Leaderboard view">
-      <button type="button" role="tab" id="board-tab-houses" aria-selected="true" aria-controls="board-houses">Teams</button>
-      <button type="button" role="tab" id="board-tab-players" aria-selected="false" aria-controls="board-players" tabindex="-1">Pool</button>
-    </div>
-
-    <div class="board-panel" id="board-houses" role="tabpanel" aria-labelledby="board-tab-houses">
-      <table class="house-board">
-        <caption class="visually-hidden">House standings: points per game and total</caption>
-        <thead>
-          <tr><th scope="col" class="hb-rank">#</th><th scope="col" class="hb-house">House</th><th scope="col" class="hb-sport"><span class="hb-ico" title="Carrom"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg></span><span class="hb-label">Carrom</span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Table tennis"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg></span><span class="hb-label"><abbr title="Table tennis">TT</abbr></span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Chess"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg></span><span class="hb-label">Chess</span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Cricket"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg></span><span class="hb-label">Cricket</span></th><th scope="col" class="hb-total">Total</th></tr>
-        </thead>
-        <tbody id="house-rows">
-          <tr class="hb-row" data-house="wanda" style="--house: var(--hc-wanda)">
-            <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch wanda"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M8 48c7-5 15-8 24-8s17 3 24 8" /><path d="M11 44 17 17l9 15 6-26 6 26 9-15 6 27" /><path class="fill" d="M32 26l3.5 5-3.5 5-3.5-5Z" /><path d="M6 6v6M3 9h6M58 6v6M55 9h6" /></svg></i><span class="hb-name">Wanda<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
-          </tr>
-          <tr class="hb-row" data-house="thor" style="--house: var(--hc-thor)">
-            <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch thor"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><g transform="rotate(-24 32 32)"><rect x="13" y="8" width="38" height="20" rx="3" /><path d="M20 8v20M44 8v20" /><rect x="28.5" y="28" width="7" height="25" rx="2" /><path d="M28.5 36h7M28.5 42h7M28.5 48h7M32 53v4" /><circle cx="32" cy="59.5" r="2.5" /></g><path class="fill" d="M54 26l-9 13h6l-5 11 11-15h-6l5-9Z" /></svg></i><span class="hb-name">Thor<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
-          </tr>
-          <tr class="hb-row" data-house="ironman" style="--house: var(--hc-ironman)">
-            <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch ironman"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" /><circle cx="32" cy="32" r="17" /><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5" /><path d="M32 21l9.5 16.5h-19Z" /></svg></i><span class="hb-name">Ironman<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
-          </tr>
-          <tr class="hb-row" data-house="loki" style="--house: var(--hc-loki)">
-            <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch loki"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M20 58V36c0-8 5-14 12-14s12 6 12 14v22" /><path d="M26 58V40c0-4 2.7-7 6-7s6 3 6 7v18" /><path d="M23 27C14 24 8 15 9 3c4 9 9 13 16 15M41 27c9-3 15-12 14-24-4 9-9 13-16 15" /><path d="M20 46h6M38 46h6" /></svg></i><span class="hb-name">Loki<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="board-panel" id="board-players" role="tabpanel" aria-labelledby="board-tab-players" hidden>
-      <div class="board-filters" role="group" aria-label="Choose a game">
-        <button type="button" data-sport="carrom" aria-pressed="true"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg><span>Carrom</span></button><button type="button" data-sport="tt" aria-pressed="false"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg><span>Table tennis</span></button><button type="button" data-sport="chess" aria-pressed="false"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg><span>Chess</span></button><button type="button" data-sport="cricket" aria-pressed="false"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg><span>Cricket</span></button>
-      </div>
-      <table class="player-board">
-        <caption class="visually-hidden" id="player-board-caption">Carrom player standings</caption>
-        <thead id="player-head"></thead>
-        <tbody id="player-rows"></tbody>
-      </table>
-      <button type="button" class="board-more" id="board-more" hidden></button>
-      <div class="pool-board" id="pool-board" hidden></div>
-    </div>
-
-    <p class="board-note">Results are added by the game coordinators after each match. Ties share a position.</p>
   </section>
 
   <!-- ═══════════ SEASON 2 CHAMPIONS ═══════════ -->
@@ -840,7 +804,7 @@
     <span class="champs-watermark" aria-hidden="true">S02</span>
     <div class="champs-heading">
       <p class="section-index">Season 02 <span>/</span> Hall of fame</p>
-      <h2 class="section-title">The champs.<br /><em>Defend or dethrone.</em></h2>
+      <h2 class="section-title">Hall of Fame.</h2>
       <p class="section-sub">Last season’s winners set the bar. <br />Season 03 is coming for the crown.</p>
     </div>
     <div class="champs-grid">
@@ -870,6 +834,37 @@
       </article>
     </div>
   </section>
+  <section class="coordinators-section" id="coordinators" aria-label="Game coordinators">
+    <div class="rules-note">
+      <div class="rules-note-copy">
+        <h2>Game coordinators</h2>
+        <p>Contact your game’s coordinators with questions about fixtures, teams or pairings.</p>
+      </div>
+      <ul class="coord-cards" aria-label="Game coordinators">
+        <li class="coord-card">
+          <svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg>
+          <span class="coord-sport">Carrom</span>
+          <span class="coord-names">Himanshu <i>&amp;</i> Harshita</span>
+        </li>
+        <li class="coord-card">
+          <svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg>
+          <span class="coord-sport">Table tennis</span>
+          <span class="coord-names">Raj <i>&amp;</i> Suraj Choudhary</span>
+        </li>
+        <li class="coord-card">
+          <svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg>
+          <span class="coord-sport">Chess</span>
+          <span class="coord-names">Ashish <i>&amp;</i> Alok</span>
+        </li>
+        <li class="coord-card">
+          <svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg>
+          <span class="coord-sport">Cricket</span>
+          <span class="coord-names">Vanshika <i>&amp;</i> Aman Tomar</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+  </main>
 
   <!-- ═══════════ FOOTER ═══════════ -->
   <footer class="site-footer">

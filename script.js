@@ -6,7 +6,6 @@ const resetFilter = document.querySelector('.roster-reset');
 const navToggle = document.querySelector('.nav-toggle');
 const masthead = document.querySelector('.masthead');
 const dateButtons = Array.from(document.querySelectorAll('.date-options button'));
-const selectedDate = document.querySelector('#selected-date');
 let selectedTeam = '';
 
 function selectSport(tab, moveFocus = false) {
@@ -62,16 +61,6 @@ resetFilter.addEventListener('click', () => {
   teamLinks[0].focus();
 });
 
-document.querySelectorAll('.player-name').forEach(name => {
-  const words = name.textContent.replace(/^[&\s]+/, '').trim().split(/\s+/).filter(Boolean);
-  const initials = words.slice(0, 2).map(word => word[0]).join('').toUpperCase();
-  const avatar = document.createElement('span');
-  avatar.className = 'player-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
-  avatar.textContent = initials;
-  name.before(avatar);
-});
-
 function setNavigationOpen(isOpen) {
   masthead.classList.toggle('nav-open', isOpen);
   navToggle.setAttribute('aria-expanded', String(isOpen));
@@ -104,158 +93,345 @@ window.addEventListener('resize', () => {
   }
 });
 
-const selectedDay = document.querySelector('#selected-day');
-const dateFormat = new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-// ── Fixtures for the selected day
-let fixtures = window.MPL_FIXTURES || [];
-const FIXTURE_SPORTS = { carrom: 'Carrom', tt: 'Table tennis', chess: 'Chess', cricket: 'Cricket' };
+const SPORT_NAMES = { carrom: 'Carrom', tt: 'Table tennis', chess: 'Chess', cricket: 'Cricket' };
+const TEAM_NAMES = Object.fromEntries(teamLinks.map(link => [link.dataset.team, link.querySelector('.team-name').textContent.trim()]));
+const STATUS_NAMES = {
+  in_progress: 'In progress', completed: 'Completed',
+  postponed: 'Postponed', cancelled: 'Cancelled'
+};
+const bundledPools = window.MPL_RESULTS?.pools || {};
 const fixturesBody = document.querySelector('#fixtures-body');
 const fixturesTitle = document.querySelector('#fixtures-title');
 const selectedSummary = document.querySelector('#selected-summary');
+const fixtureTeam = document.querySelector('#fixture-team');
+const fixturePlayer = document.querySelector('#fixture-player');
 const fixtureFilters = Array.from(document.querySelectorAll('.fixtures-filter button'));
-const fixtureIcons = Object.fromEntries(Object.keys(FIXTURE_SPORTS).map(sport => {
-  const icon = document.querySelector(`.sport-tab .icon-${sport}`);
-  return [sport, icon ? icon.outerHTML : ''];
-}));
+const bracketSport = document.querySelector('#bracket-sport');
+const bracketMatches = document.querySelector('#bracket-matches');
+const playerSearch = document.querySelector('#player-search');
+const playerSearchStatus = document.querySelector('#player-search-status');
+const playerSearchResults = document.querySelector('#player-search-results');
+const playerProfile = document.querySelector('#player-profile');
+const fixtureIcons = Object.fromEntries(Object.keys(SPORT_NAMES).map(sport => [
+  sport, document.querySelector(`.sport-tab .icon-${sport}`)?.outerHTML || ''
+]));
 const fixtureState = { day: 14, sport: 'all' };
-const escapeText = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const escapeText = text => String(text ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+const normalize = text => text.trim().toLocaleLowerCase();
+const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const indiaDate = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Kolkata'
+});
 
-function fixtureCard(match) {
-  const side = key => `<span class="fx-side${match.winner === key ? ' is-winner' : ''}${match.winner && match.winner !== key ? ' is-loser' : ''}">${escapeText(match[key])}</span>`;
-  const big = /final/i.test(match.stage || '') ? ' is-knockout' : '';
-  const body = match.text
-    ? `<p class="fx-sides"><span class="fx-side">${escapeText(match.text)}</span></p>`
-    : `<p class="fx-sides">${side('a')}<span class="fx-vs" aria-label="versus">vs</span>${side('b')}</p>`;
-  return `<li class="fx-card fx-${match.sport}${big}${match.tbd ? ' is-tbd' : ''}">
+const todayParts = Object.fromEntries(indiaDate.formatToParts(new Date()).map(part => [part.type, part.value]));
+const todayDate = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+
+function matchDate(day, formatter = dayFormat) {
+  return day === null ? 'Date to be decided' : formatter.format(new Date(Date.UTC(2026, 11, day)));
+}
+
+const bundledEntries = panels.flatMap(panel => {
+  const sport = panel.id.replace('panel-', '');
+  return Array.from(panel.querySelectorAll('.roster-col')).flatMap(column => {
+    const team = Object.keys(TEAM_NAMES).find(slug => column.classList.contains(`roster-${slug}`));
+    const players = Array.from(column.querySelectorAll('li')).map(item => ({
+      name: item.querySelector('.player-name').textContent.trim(), tier: item.querySelector('.tier')?.textContent
+    }));
+    const size = panel.classList.contains('is-doubles') ? 2 : 1;
+    return Array.from({ length: Math.ceil(players.length / size) }, (_, index) => {
+      const members = players.slice(index * size, (index + 1) * size);
+      const label = members.map(member => member.name).join(' & ');
+      const pool = Object.entries(bundledPools[sport] || {}).find(([, rows]) => rows.some(row => row.pair === label))?.[0];
+      return { sport, team, pool, members };
+    });
+  });
+});
+
+const bundledFixtures = (window.MPL_FIXTURES || []).map(match => ({
+  ...match,
+  sides: (window.MPL_FIXTURE_ENTRIES?.[match.id] || []).map(label => {
+    const players = label.split(' & ');
+    const entry = bundledEntries.find(row => row.sport === match.sport && players.every(name => row.members.some(member => member.name === name)));
+    return { name: label, players, team: entry?.team };
+  }),
+  status: match.score || match.winner ? 'completed' : 'scheduled'
+}));
+let fixtures = bundledFixtures;
+let rosterEntries = bundledEntries;
+let activePlayer = '';
+
+function renderRosters() {
+  for (const panel of panels) {
+    const sport = panel.id.replace('panel-', '');
+    for (const column of panel.querySelectorAll('.roster-col')) {
+      const team = Object.keys(TEAM_NAMES).find(slug => column.classList.contains(`roster-${slug}`));
+      const rows = rosterEntries.filter(entry => entry.sport === sport && entry.team === team);
+      const list = column.querySelector('ul');
+      list.replaceChildren(...rows.map(entry => {
+        const row = document.createElement('li');
+        row.className = 'roster-entry';
+        for (const member of entry.members) {
+          const person = document.createElement('div');
+          person.className = 'roster-person';
+          const avatar = document.createElement('span');
+          avatar.className = 'player-avatar';
+          avatar.setAttribute('aria-hidden', 'true');
+          avatar.textContent = member.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'player-name';
+          button.dataset.player = member.name;
+          button.textContent = member.name;
+          person.append(avatar, button);
+          if (['A', 'B', 'I'].includes(member.tier)) {
+            const tier = document.createElement('span');
+            tier.className = `tier tier-${member.tier.toLowerCase()}`;
+            tier.textContent = member.tier;
+            person.append(tier);
+          }
+          row.append(person);
+        }
+        return row;
+      }));
+      if (!rows.length) {
+        const empty = document.createElement('li');
+        empty.className = 'roster-entry';
+        empty.textContent = 'No players registered.';
+        list.append(empty);
+      }
+    }
+    const count = panel.querySelector('.sport-header > p:last-child');
+    if (count?.classList.contains('sport-coords') === false) {
+      const entries = rosterEntries.filter(entry => entry.sport === sport);
+      const teams = new Set(entries.map(entry => entry.team)).size;
+      count.textContent = `${entries.reduce((total, entry) => total + (panel.classList.contains('is-doubles') ? 1 : entry.members.length), 0)} ${panel.classList.contains('is-doubles') ? 'pairs' : 'players'} across ${teams} teams`;
+    }
+  }
+}
+
+function fixtureCard(match, bracket = false) {
+  const status = Object.hasOwn(STATUS_NAMES, match.status) ? STATUS_NAMES[match.status] : '';
+  const side = (key, index) => {
+    const entry = match.sides?.[index];
+    const winner = match.winner === key;
+    return `<div class="fx-side${winner ? ' is-winner' : ''}"><strong>${escapeText(entry?.name || match[key] || 'To be decided')}</strong>
+      ${entry?.team ? `<small>${escapeText(TEAM_NAMES[entry.team] || entry.teamName)}</small>` : ''}
+      ${winner ? '<span class="visually-hidden"> (winner)</span>' : ''}</div>`;
+  };
+  return `<li class="fx-card fx-${match.sport}${/final/i.test(match.stage || '') ? ' is-knockout' : ''}"${bracket ? '' : ` id="fixture-${escapeText(match.id)}" tabindex="-1"`}>
     <div class="fx-meta">
-      <span class="fx-sport">${fixtureIcons[match.sport] || ''}${FIXTURE_SPORTS[match.sport] || ''}</span>
-      <span class="fx-stage">${escapeText(match.stage || '')}</span>
+      <span class="fx-sport">${fixtureIcons[match.sport] || ''}${SPORT_NAMES[match.sport]}</span>
+      <span class="fx-stage">${escapeText(match.stage)}</span>
       <span class="fx-id">${escapeText(match.id)}</span>
     </div>
-    ${body}
+    ${status ? `<p class="fx-status" data-status="${match.status}">${status}</p>` : ''}
+    ${match.text ? `<p class="fx-pending">${escapeText(match.text)}</p>` :
+      `<div class="fx-sides">${side('a', 0)}<span class="fx-vs">VS</span>${side('b', 1)}</div>`}
+    ${bracket && match.references?.length ? `<p class="bracket-source">${match.references.map(escapeText).join(' · ')}</p>` : ''}
     ${match.score ? `<p class="fx-score">${escapeText(match.score)}</p>` : ''}
   </li>`;
 }
 
 function renderFixtures() {
+  const query = normalize(fixturePlayer.value);
+  const team = fixtureTeam.value;
   const { day, sport } = fixtureState;
-  const dayMatches = fixtures.filter(match => match.day === day);
-  const shown = dayMatches.filter(match => sport === 'all' || match.sport === sport);
-  fixturesTitle.textContent = day === null ? 'Date to be decided' : dayFormat.format(new Date(2026, 11, day));
-
-  const counts = Object.keys(FIXTURE_SPORTS)
-    .map(key => [key, dayMatches.filter(match => match.sport === key).length])
-    .filter(([, count]) => count);
-  selectedSummary.textContent = dayMatches.length
-    ? `${dayMatches.length} matches · ${counts.map(([key, count]) => `${count} ${FIXTURE_SPORTS[key].toLowerCase()}`).join(', ')}`
-    : 'No carrom, table tennis or chess today. Cricket timings to follow.';
-
+  const shown = fixtures.filter(match => match.day === day && (sport === 'all' || match.sport === sport)
+    && (!team || match.sides?.some(side => side.team === team))
+    && (!query || match.sides?.some(side => side.players.some(name => normalize(name).includes(query)))));
+  fixturesTitle.textContent = matchDate(day);
+  selectedSummary.textContent = `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}`;
   if (!shown.length) {
-    fixturesBody.innerHTML = `<p class="fx-empty">${dayMatches.length ? 'No matches in this game today.' : 'No carrom, table tennis or chess matches on this day. Cricket fixtures will be shared separately.'}</p>`;
+    fixturesBody.innerHTML = '<p class="fx-empty">No fixtures match this selection.</p>';
     return;
   }
   const sessions = ['Lunch', 'Tea', ...new Set(shown.map(match => match.session).filter(session => !['Lunch', 'Tea'].includes(session)))];
   fixturesBody.innerHTML = sessions.map(name => [name, shown.filter(match => match.session === name)])
-    .filter(([, list]) => list.length).map(([name, list]) => `
-    <section class="fx-session" aria-label="${escapeText(name)} session">
-      <h4 class="fx-session-name"><span>${escapeText(name)}</span><i>${list.length} ${list.length === 1 ? 'match' : 'matches'}</i></h4>
-      <ul class="fx-list">${list.map(fixtureCard).join('')}</ul>
-    </section>`).join('');
+    .filter(([, list]) => list.length).map(([name, list]) => {
+      const label = /^(Lunch|Tea)$/.test(name) ? `${name} session` : name;
+      return `<section class="fx-session">
+        <h4 class="fx-session-name"><span>${escapeText(label)}</span><i>${list.length} ${list.length === 1 ? 'match' : 'matches'}</i></h4>
+        <ul class="fx-list">${list.map(match => fixtureCard(match)).join('')}</ul>
+      </section>`;
+    }).join('');
 }
 
+function bracketRound(match) {
+  const stage = normalize(match.round || match.stage || '');
+  if (/semi.?final/.test(stage)) return 'Semi-finals';
+  if (/quarter.?final/.test(stage)) return 'Quarter-finals';
+  if (/final/.test(stage)) return 'Finals';
+  const sources = [stage, match.text, match.a, match.b, ...(match.references || [])].join(' ').toLowerCase();
+  if (/\blosers?\b/.test(sources)) return 'Losers bracket';
+  if (/\bwinners?\b/.test(sources)) return 'Winners bracket';
+  return 'Opening rounds';
+}
+
+function renderBrackets() {
+  const rounds = new Map();
+  for (const match of fixtures.filter(match => match.sport === bracketSport.value)) {
+    const round = bracketRound(match);
+    if (!rounds.has(round)) rounds.set(round, []);
+    rounds.get(round).push(match);
+  }
+  const order = ['Opening rounds', 'Winners bracket', 'Losers bracket', 'Quarter-finals', 'Semi-finals', 'Finals'];
+  bracketMatches.innerHTML = order.filter(round => rounds.has(round)).map(round =>
+    `<section class="bracket-round"><h3>${round}</h3><ul class="fx-list">${rounds.get(round).map(match => fixtureCard(match, true)).join('')}</ul></section>`
+  ).join('') || '<p class="fx-empty">No bracket has been published for this game yet.</p>';
+}
+
+function playerNames() {
+  return [...new Set(rosterEntries.flatMap(entry => entry.members.map(member => member.name)))].sort((a, b) => a.localeCompare(b));
+}
+
+function renderPlayerProfile() {
+  const entries = rosterEntries.filter(entry => entry.members.some(member => member.name === activePlayer));
+  playerProfile.hidden = !entries.length;
+  if (!entries.length) return;
+  const team = TEAM_NAMES[entries[0].team];
+  const upcoming = fixtures.filter(match => (['in_progress', 'postponed'].includes(match.status)
+    || (match.status === 'scheduled' && (match.day === null || `2026-12-${match.day}` >= todayDate)))
+    && match.sides?.some(side => side.players.includes(activePlayer)))
+    .sort((a, b) => (a.day ?? 99) - (b.day ?? 99) || a.session.localeCompare(b.session) || a.id.localeCompare(b.id));
+  playerProfile.innerHTML = `<h3>${escapeText(activePlayer)}</h3>
+    <p class="profile-team">${escapeText(team)}</p>
+    <ul class="profile-sports">${entries.map(entry => {
+      const partner = ['carrom', 'tt'].includes(entry.sport)
+        ? entry.members.filter(member => member.name !== activePlayer).map(member => member.name).join(', ') : '';
+      return `<li><strong>${SPORT_NAMES[entry.sport]}</strong>${entry.pool ? ` · ${escapeText(entry.pool)}` : ''}${partner ? `<span>Partner · ${escapeText(partner)}</span>` : ''}</li>`;
+    }).join('')}</ul>
+    <h4>Upcoming matches</h4>${upcoming.length ? `<ul class="profile-matches">${upcoming.map(match =>
+      `<li><button type="button" data-match="${escapeText(match.id)}">${escapeText(match.id)} · ${SPORT_NAMES[match.sport]} <span>${matchDate(match.day, shortDate)} · ${escapeText(match.session)}</span></button></li>`
+    ).join('')}</ul>` : '<p>No upcoming matches assigned.</p>'}`;
+}
+
+function selectPlayer(name) {
+  activePlayer = name;
+  playerSearch.value = name;
+  playerSearchResults.hidden = true;
+  playerSearchStatus.textContent = '';
+  renderPlayerProfile();
+}
+
+function showPlayerResults() {
+  const query = normalize(playerSearch.value);
+  const matches = query ? playerNames().filter(name => normalize(name).includes(query)) : [];
+  playerSearchResults.replaceChildren(...matches.map(name => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.player = name;
+    button.textContent = name;
+    row.append(button);
+    return row;
+  }));
+  playerSearchResults.hidden = !matches.length;
+  playerSearchStatus.textContent = query && !matches.length ? 'No matching players.' : '';
+}
+
+for (const [slug, name] of Object.entries(TEAM_NAMES)) fixtureTeam.add(new Option(name, slug));
+fixtureTeam.addEventListener('change', renderFixtures);
+fixturePlayer.addEventListener('input', renderFixtures);
+bracketSport.addEventListener('change', renderBrackets);
+
+function showSport(sport) {
+  fixtureState.sport = sport;
+  fixtureFilters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sport === sport)));
+}
 fixtureFilters.forEach(button => {
   button.addEventListener('click', () => {
-    fixtureState.sport = button.dataset.sport;
-    fixtureFilters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    showSport(button.dataset.sport);
     renderFixtures();
   });
 });
 
-function updateDateButtons() {
-  dateButtons.forEach(button => {
-    const count = fixtures.filter(match => match.day === Number(button.dataset.day)).length;
-    const label = button.querySelector('.dday');
-    if (label) label.textContent = count ? `${count} matches` : 'TBA';
+function selectDay(day) {
+  document.querySelectorAll('.date-options button').forEach(button => {
+    button.setAttribute('aria-pressed', String((button.dataset.day ? Number(button.dataset.day) : null) === day));
   });
-
-  const count = fixtures.filter(match => match.day === null).length;
-  let unscheduled = document.querySelector('#undated-fixtures');
-  if (count && !unscheduled) {
-    unscheduled = document.createElement('button');
-    unscheduled.id = 'undated-fixtures';
-    unscheduled.type = 'button';
-    unscheduled.setAttribute('aria-label', 'Fixtures without a date');
-    unscheduled.innerHTML = '<span class="dow">Date</span><span class="dnum">—</span><span class="dday"></span>';
-    unscheduled.addEventListener('click', () => selectDay(unscheduled));
-    dateButtons[0].parentNode.append(unscheduled);
-  }
-  if (count) {
-    unscheduled.setAttribute('aria-pressed', String(fixtureState.day === null));
-    unscheduled.querySelector('.dday').textContent = `${count} ${count === 1 ? 'match' : 'matches'}`;
-  } else if (unscheduled) {
-    unscheduled.remove();
-    if (fixtureState.day === null) selectDay(dateButtons[0]);
-  }
-}
-
-function selectDay(button) {
-  const day = button.dataset.day ? Number(button.dataset.day) : null;
-  document.querySelectorAll('.date-options button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  selectedDate.textContent = day === null ? 'Date to be decided' : dateFormat.format(new Date(2026, 11, day));
-  selectedDay.textContent = day === null ? 'Unscheduled fixtures' : `Day ${day - 13} of 6`;
   fixtureState.day = day;
   renderFixtures();
 }
 
-document.addEventListener('mpl:fixtures', event => {
-  fixtures = event.detail;
-  updateDateButtons();
-  renderFixtures();
+function updateDateButtons() {
+  for (const button of dateButtons) {
+    const count = fixtures.filter(match => match.day === Number(button.dataset.day)).length;
+    button.querySelector('.dday').textContent = `${count} ${count === 1 ? 'match' : 'matches'}`;
+  }
+  const count = fixtures.filter(match => match.day === null).length;
+  let undated = document.querySelector('#undated-fixtures');
+  if (count && !undated) {
+    undated = document.createElement('button');
+    undated.id = 'undated-fixtures';
+    undated.type = 'button';
+    undated.innerHTML = '<span class="dow">Date</span><span class="dnum">—</span><span class="dday"></span>';
+    undated.setAttribute('aria-label', 'Fixtures without a date');
+    undated.addEventListener('click', () => selectDay(null));
+    dateButtons[0].parentNode.append(undated);
+  }
+  if (count) {
+    undated.setAttribute('aria-pressed', String(fixtureState.day === null));
+    undated.querySelector('.dday').textContent = `${count} ${count === 1 ? 'match' : 'matches'}`;
+  } else if (undated) {
+    undated.remove();
+    if (fixtureState.day === null) selectDay(Number(dateButtons[0].dataset.day));
+  }
+}
+
+dateButtons.forEach(button => button.addEventListener('click', () => selectDay(Number(button.dataset.day))));
+playerSearch.addEventListener('input', () => {
+  activePlayer = '';
+  renderPlayerProfile();
+  showPlayerResults();
+});
+playerSearch.addEventListener('keydown', event => {
+  const first = playerSearchResults.querySelector('button');
+  if (event.key === 'Enter' && first && !playerSearchResults.hidden) {
+    event.preventDefault();
+    selectPlayer(first.dataset.player);
+  }
+});
+document.querySelector('#rosters').addEventListener('click', event => {
+  const player = event.target.closest('button[data-player]');
+  if (player) {
+    selectPlayer(player.dataset.player);
+    playerSearch.focus();
+  }
+  const link = event.target.closest('button[data-match]');
+  const match = link && fixtures.find(item => item.id === link.dataset.match);
+  if (match) {
+    fixtureTeam.value = '';
+    fixturePlayer.value = '';
+    showSport(match.sport);
+    selectDay(match.day);
+    document.getElementById(`fixture-${match.id}`)?.focus();
+  }
 });
 
+document.addEventListener('mpl:fixtures', event => {
+  fixtures = event.detail === window.MPL_FIXTURES ? bundledFixtures : event.detail;
+  updateDateButtons();
+  renderFixtures();
+  renderBrackets();
+  renderPlayerProfile();
+});
+document.addEventListener('mpl:rosters', event => {
+  rosterEntries = event.detail || bundledEntries;
+  renderRosters();
+  renderPlayerProfile();
+  if (!playerSearchResults.hidden) showPlayerResults();
+});
+
+const today = dateButtons.find(button => todayDate === `2026-12-${button.dataset.day}`);
+if (today) {
+  today.classList.add('is-today');
+  today.setAttribute('aria-current', 'date');
+}
 updateDateButtons();
-renderFixtures();
-dateButtons.forEach(button => button.addEventListener('click', () => selectDay(button)));
-
-// Tournament week runs 14–19 Dec 2026 in Indore (IST, UTC+5:30)
-const START = new Date('2026-12-14T00:00:00+05:30').getTime();
-const END = new Date('2026-12-20T00:00:00+05:30').getTime();
-const countdownLabel = document.querySelector('#countdown-label');
-const countdownTiles = document.querySelector('#countdown-tiles');
-const countdownStatus = document.querySelector('#countdown-status');
-const countdownParts = ['days', 'hours', 'mins', 'secs'].map(id => document.querySelector(`#cd-${id}`));
-const pad = n => String(n).padStart(2, '0');
-
-function tick() {
-  const now = Date.now();
-  if (now < START) {
-    const left = Math.floor((START - now) / 1000);
-    const parts = [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
-    parts.forEach((value, i) => { countdownParts[i].textContent = pad(value); });
-    return true;
-  }
-  countdownTiles.hidden = true;
-  countdownStatus.hidden = false;
-  if (now < END) {
-    const day = Math.floor((now - START) / 86400000) + 1;
-    countdownLabel.textContent = 'Tournament week';
-    countdownStatus.textContent = `Day ${day} of 6`;
-    const todayButton = dateButtons[day - 1];
-    if (todayButton) {
-      todayButton.classList.add('is-today');
-      selectDay(todayButton);
-    }
-  } else {
-    countdownLabel.textContent = 'Season 03';
-    countdownStatus.textContent = 'Season complete';
-  }
-  return false;
-}
-if (tick()) {
-  const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
-}
+selectDay(Number(today?.dataset.day || dateButtons[0].dataset.day));
+renderRosters();
+renderBrackets();
 
 // ═══════════ LEADERBOARD ═══════════
 (function leaderboard() {
@@ -380,10 +556,11 @@ if (tick()) {
           <thead><tr><th scope="col" class="pb-rank">#</th><th scope="col" class="pb-name">${isPairs ? 'Pair' : 'Player'}</th><th scope="col" class="pb-stat" title="Played">P</th><th scope="col" class="pb-stat" title="Won">W</th><th scope="col" class="pb-stat${DIFFERENCE[sport] ? ' pb-difference' : ''}" title="${metric.title}">${metric.label}</th></tr></thead>
           <tbody>${rows.map(({ member, entry }, i) => {
             const active = stat(entry.stats, 'played') > 0 || stat(entry.stats, 'won') > 0 || stat(entry.stats, metric.key) !== 0;
-            const level = member.level ? `<span class="pool-level${/strong/i.test(member.level) ? ' is-strong' : ''}">${escapeHTML(member.level)}</span>` : '';
+            const qualification = member.qualification;
+            const showQualification = qualification && !qualification.startsWith('Pending');
             return `<tr class="pb-row${active && ranks[i] === 1 ? ' is-leader' : ''}" style="--house: var(--hc-${entry.house}); --i: ${i}">
               <td class="pb-rank">${active ? ranks[i] : '—'}</td>
-              <th scope="row" class="pb-name"><span class="pb-names">${namesHTML(entry.names)}</span><span class="pb-house"><b aria-hidden="true"></b>${HOUSE_NAMES[entry.house]}${level}</span></th>
+              <th scope="row" class="pb-name"><span class="pb-names">${namesHTML(entry.names)}</span><span class="pb-house"><b aria-hidden="true"></b>${HOUSE_NAMES[entry.house]}</span>${showQualification ? `<span class="pool-qualification${qualification === 'Qualified' ? ' is-qualified' : ''}">${escapeHTML(qualification)}</span>` : ''}</th>
               <td class="pb-stat">${num(entry.stats.played)}</td>
               <td class="pb-stat">${num(entry.stats.won)}</td>
               <td class="pb-stat is-sorted">${statText(entry.stats, metric.key)}</td>
@@ -502,9 +679,11 @@ if (tick()) {
   boardTabs.forEach((tab, i) => {
     tab.addEventListener('click', () => selectBoard(tab));
     tab.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      const direction = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!direction && event.key !== 'Home' && event.key !== 'End') return;
       event.preventDefault();
-      selectBoard(boardTabs[(i + 1) % boardTabs.length], true);
+      const next = direction ? (i + direction + boardTabs.length) % boardTabs.length : event.key === 'Home' ? 0 : boardTabs.length - 1;
+      selectBoard(boardTabs[next], true);
     });
   });
 
