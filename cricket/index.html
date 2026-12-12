@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cricket Scoring Test · MPL Season 03</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="scorecard.css">
+</head>
+<body class="cricket-page">
+  <header class="masthead cricket-header">
+    <div class="cricket-wrap">
+      <a class="wordmark" href="../" aria-label="MPL Season 3 homepage">
+        <span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span>
+        <span class="wordmark-name">MPL <b>S03</b></span>
+      </a>
+      <span>Local scoring test</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="cricket-banner">
+      <div class="cricket-wrap cricket-intro">
+        <div><p class="cricket-kicker">Cricket · T10</p><h1 class="section-title">Match <em>scorer.</em></h1></div>
+        <p>Test scores are saved in this browser.</p>
+      </div>
+    </div>
+    <div class="cricket-wrap cricket-content">
+      <p id="scoring-error" class="scoring-error" role="alert" hidden></p>
+
+      <section id="setup" class="cricket-panel" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set up a match</h2>
+        <form id="setup-form">
+          <div class="cricket-fields">
+            <label>Batting first <select name="first" required></select></label>
+            <label>Fielding first <select name="second" required></select></label>
+          </div>
+          <label class="cricket-check"><input name="freeHits" type="checkbox" checked> Free hit after a no-ball</label>
+          <button class="cricket-primary" type="submit" disabled>Set up match</button>
+        </form>
+      </section>
+
+      <div id="match" hidden>
+        <section class="score-strip" aria-labelledby="match-heading">
+          <header>
+            <h2 id="match-heading"></h2>
+            <button id="reset-match" type="button">New match</button>
+          </header>
+          <div class="team-totals" id="team-totals"></div>
+          <p id="match-situation" class="match-situation" aria-live="polite"></p>
+        </section>
+        <div class="cricket-workspace">
+          <section class="cricket-panel scoring-panel" aria-labelledby="scoring-title">
+            <div class="scoring-head">
+              <h2 id="scoring-title" tabindex="-1">Score a ball</h2>
+              <button id="undo-score" type="button" disabled>Undo last update</button>
+            </div>
+            <p id="last-update" class="cricket-note" role="status"></p>
+            <div id="pitch" class="pitch" hidden></div>
+            <form id="lineup-form" hidden></form>
+
+            <div id="ball-entry" hidden>
+              <div class="quick-runs" id="quick-runs" role="group" aria-label="Runs off the bat"></div>
+              <details id="ball-options">
+                <summary>Extras, wicket or other runs</summary>
+                <form id="ball-form">
+                  <div class="cricket-fields">
+                    <label>Delivery
+                      <select name="delivery">
+                        <option value="legal">Legal ball</option>
+                        <option value="wide">Wide</option>
+                        <option value="no-ball">No-ball</option>
+                      </select>
+                    </label>
+                    <label id="run-credit">Credit runs to
+                      <select name="credit">
+                        <option value="bat">Batter</option>
+                        <option value="bye">Byes</option>
+                        <option value="leg-bye">Leg byes</option>
+                      </select>
+                    </label>
+                    <label><span id="runs-label">Runs off the ball</span>
+                      <input name="runs" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" required>
+                    </label>
+                    <label>Dismissal
+                      <select name="dismissal"></select>
+                    </label>
+                  </div>
+                  <p id="extra-hint" class="cricket-note" hidden>A one-run penalty is added automatically. This delivery does not count in the over.</p>
+                  <label id="boundary-option" class="cricket-check" hidden>
+                    <input name="boundary" type="checkbox"> Scored as a boundary
+                  </label>
+                  <label id="crossed-option" class="cricket-check">
+                    <input name="crossed" type="checkbox"> Batters change ends on this delivery
+                  </label>
+                  <div class="cricket-fields" id="wicket-fields" hidden></div>
+                  <button type="submit" class="cricket-primary">Record ball</button>
+                </form>
+              </details>
+            </div>
+            <div id="finish-controls" class="finish-controls" hidden>
+              <button id="end-innings" type="button">Close innings early</button>
+            </div>
+          </section>
+
+          <section class="cricket-panel over-panel" aria-labelledby="over-heading">
+            <h2 id="over-heading">Recent overs</h2>
+            <div id="over-history"></div>
+          </section>
+        </div>
+
+        <section class="cricket-panel cricket-card" aria-labelledby="card-heading">
+          <div class="scoring-head"><h2 id="card-heading">Scorecard</h2><div id="innings-tabs" role="group" aria-label="Select innings"></div></div>
+          <div id="innings-card"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="scorecard.mjs"></script>
+</body>
+</html>
