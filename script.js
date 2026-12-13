@@ -477,30 +477,79 @@ renderBrackets();
     });
   }
 
-  // ── Houses
+  // ── Team standings
   const houseBody = document.querySelector('#house-rows');
-  const houseRows = Array.from(houseBody.querySelectorAll('.hb-row'));
+  const adjustmentNote = document.querySelector('#team-point-adjustments');
+  const medalNames = { gold: 'Gold', silver: 'Silver' };
+  const houseRows = Array.from(houseBody.querySelectorAll('.hb-row'), row => {
+    const button = row.querySelector('.hb-house-in');
+    const detail = document.createElement('tr');
+    detail.className = 'hb-detail';
+    detail.id = `team-breakdown-${row.dataset.house}`;
+    detail.hidden = true;
+    detail.innerHTML = `<td colspan="5"><div class="hb-breakdown">
+      <p class="hb-breakdown-title">Game breakdown</p>
+      <ul class="hb-games" role="list">${SPORTS.map(sport => `<li data-sport="${sport}">
+        ${fixtureIcons[sport]}
+        <span class="hb-game-name">${SPORT_NAMES[sport]}</span>
+        <strong class="hb-game-points">0</strong>
+        <span>Points</span>
+        <span class="hb-game-medals"></span>
+      </li>`).join('')}</ul>
+    </div></td>`;
+    row.after(detail);
+    button.setAttribute('aria-controls', detail.id);
+    row.addEventListener('click', () => {
+      detail.hidden = !detail.hidden;
+      button.setAttribute('aria-expanded', String(!detail.hidden));
+      row.classList.toggle('is-expanded', !detail.hidden);
+    });
+    return { row, detail, games: Array.from(detail.querySelectorAll('.hb-games li')) };
+  });
   function renderHouses() {
-    const houseData = houseRows.map(row => {
+    const houseData = houseRows.map(({ row, detail, games }) => {
       const points = results.houses?.[row.dataset.house] || {};
       const overall = results.houseTotals?.[row.dataset.house];
-      const perSport = Object.fromEntries(SPORTS.map(sport => [sport, num(points[sport])]));
-      const total = overall ? num(overall.total) : SPORTS.reduce((sum, sport) => sum + perSport[sport], 0);
-      return { row, perSport, total, rank: overall?.rank };
+      const matchPoints = num(overall?.matchPoints ?? SPORTS.reduce((sum, sport) => sum + num(points[sport]), 0));
+      const total = num(overall?.total ?? matchPoints);
+      const medals = results.houseMedals?.[row.dataset.house] || {};
+      return { row, detail, games, points, medals, matchPoints, total, rank: overall?.rank, adjustments: num(overall?.adjustments) };
     });
     const anyHousePoints = houseData.some(house => house.rank != null || house.total !== 0);
-    const maxTotal = Math.max(1, ...houseData.map(house => house.total));
+    adjustmentNote.hidden = !houseData.some(house => house.adjustments !== 0);
     const sorted = anyHousePoints ? [...houseData].sort((a, b) => b.total - a.total) : houseData;
     const fallbackRanks = rank(sorted, house => house.total);
-    sorted.forEach(({ row, perSport, total, rank: position }, index) => {
+    const focused = houseBody.contains(document.activeElement) ? document.activeElement : null;
+    sorted.forEach(({ row, detail, games, points, medals, matchPoints, rank: position }, index) => {
       const rank = anyHousePoints ? position ?? fallbackRanks[index] : '—';
-      SPORTS.forEach(sport => { row.querySelector(`[data-sport="${sport}"]`).textContent = perSport[sport]; });
-      row.querySelector('.hb-total').textContent = total;
+      const counts = { gold: 0, silver: 0 };
+      for (const game of games) {
+        const sport = game.dataset.sport;
+        game.querySelector('.hb-game-points').textContent = num(points[sport]);
+        const badges = [];
+        for (const [medal, label] of Object.entries(medalNames)) {
+          const count = num(medals[sport]?.[medal]);
+          counts[medal] += count;
+          if (!count) continue;
+          const badge = document.createElement('span');
+          badge.className = `hb-game-medal hb-${medal}`;
+          badge.innerHTML = `<svg class="hb-medal-icon" aria-hidden="true"><use href="#hb-medal-icon"/></svg>${label}${count > 1 ? ` ×${count}` : ''}`;
+          badges.push(badge);
+        }
+        game.querySelector('.hb-game-medals').replaceChildren(...(badges.length ? badges : ['—']));
+      }
+      row.querySelector('.hb-gold').textContent = counts.gold;
+      row.querySelector('.hb-silver').textContent = counts.silver;
+      row.querySelector('.hb-points').textContent = matchPoints;
       row.querySelector('.hb-rank').textContent = rank;
-      row.style.setProperty('--share', `${(Math.max(0, total) / maxTotal) * 100}%`);
       row.classList.toggle('is-leader', rank === 1);
-      houseBody.append(row);
+      const next = houseBody.rows[index * 2];
+      if (next !== row) {
+        houseBody.insertBefore(row, next);
+        houseBody.insertBefore(detail, next);
+      }
     });
+    if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
     return anyHousePoints;
   }
 

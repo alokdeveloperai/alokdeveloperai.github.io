@@ -185,37 +185,54 @@
 
     <div class="board-panel" id="board-houses" role="tabpanel" aria-labelledby="board-tab-houses">
       <table class="house-board">
-        <caption class="visually-hidden">Team standings by game and total</caption>
+        <caption class="visually-hidden">Team standings with medals and match points</caption>
         <thead>
-          <tr><th scope="col" class="hb-rank">#</th><th scope="col" class="hb-house">Team</th><th scope="col" class="hb-sport"><span class="hb-ico" title="Carrom"><svg class="sport-icon icon-carrom" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" /><circle cx="14.5" cy="14.5" r="3" /><circle cx="49.5" cy="14.5" r="3" /><circle cx="14.5" cy="49.5" r="3" /><circle cx="49.5" cy="49.5" r="3" /><g class="i-spin"><circle cx="32" cy="32" r="10" /><circle class="fill" cx="32" cy="32" r="3" /></g><path d="M22 18h20M22 46h20M18 22v20M46 22v20" /></svg></span><span class="hb-label">Carrom</span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Table tennis"><svg class="sport-icon icon-tt" viewBox="0 0 64 64" aria-hidden="true"><g class="i-paddle"><g transform="rotate(-20 30 34)"><circle class="soft" cx="30" cy="24" r="18" /><path d="M24 41.5h12" /><rect class="fill" x="25.5" y="42" width="9" height="18" rx="3.5" /></g></g><circle class="fill i-ttball" cx="55" cy="11" r="4.5" /></svg></span><span class="hb-label"><abbr title="Table tennis">TT</abbr></span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Chess"><svg class="sport-icon icon-chess" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v12M26.5 9.5h11" /><path d="M21 20h22l-5 15H26Z" /><path d="M24 35h16" /><path d="M27 35l-3 15h16l-3-15" /><rect x="17" y="50" width="30" height="7" rx="2" /></svg></span><span class="hb-label">Chess</span></th><th scope="col" class="hb-sport"><span class="hb-ico" title="Cricket"><svg class="sport-icon icon-cricket" viewBox="0 0 64 64" aria-hidden="true"><g class="i-bat"><g transform="rotate(-30 26 34)"><path d="M23 4h6v18h-6Z" /><path d="M20 22h12v32c0 3-3 5-6 5s-6-2-6-5Z" /></g></g><path d="M44 26v30M50 26v30M56 26v30M42 23h16" /><circle class="fill i-ball" cx="16" cy="54" r="5" /></svg></span><span class="hb-label">Cricket</span></th><th scope="col" class="hb-total">Total</th></tr>
+          <tr>
+            <th scope="col" class="hb-rank">#</th>
+            <th scope="col" class="hb-house">Team</th>
+            <th scope="col" class="hb-medal">
+              <svg class="hb-medal-icon hb-gold" aria-hidden="true"><defs><symbol id="hb-medal-icon" viewBox="0 0 24 24"><path d="M8 13 3.5 5l2-3h13l2 3-4.5 8M5.5 2 10 10m8.5-8L14 10M8 6h8"/><circle cx="12" cy="16" r="5"/><path d="M12 14.5v3"/></symbol></defs><use href="#hb-medal-icon"/></svg>
+              Gold
+            </th>
+            <th scope="col" class="hb-medal">
+              <svg class="hb-medal-icon hb-silver" aria-hidden="true"><use href="#hb-medal-icon"/></svg>
+              Silver
+            </th>
+            <th scope="col" class="hb-total">Match Points</th>
+          </tr>
         </thead>
         <tbody id="house-rows">
-          <tr class="hb-row" data-house="wanda" style="--house: var(--hc-wanda)">
+          <tr class="hb-row" data-house="wanda">
             <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch wanda"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M8 48c7-5 15-8 24-8s17 3 24 8" /><path d="M11 44 17 17l9 15 6-26 6 26 9-15 6 27" /><path class="fill" d="M32 26l3.5 5-3.5 5-3.5-5Z" /><path d="M6 6v6M3 9h6M58 6v6M55 9h6" /></svg></i><span class="hb-name">Wanda<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
+            <th scope="row" class="hb-house"><button type="button" class="hb-house-in" aria-expanded="false"><i class="standing-swatch wanda"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M8 48c7-5 15-8 24-8s17 3 24 8" /><path d="M11 44 17 17l9 15 6-26 6 26 9-15 6 27" /><path class="fill" d="M32 26l3.5 5-3.5 5-3.5-5Z" /><path d="M6 6v6M3 9h6M58 6v6M55 9h6" /></svg></i><span class="hb-name">Wanda<span class="visually-hidden"> game breakdown</span></span></button></th>
+            <td class="hb-medal hb-gold">0</td>
+            <td class="hb-medal hb-silver">0</td>
+            <td class="hb-total"><span class="hb-points">0</span><span class="hb-arrow" aria-hidden="true"></span></td>
           </tr>
-          <tr class="hb-row" data-house="thor" style="--house: var(--hc-thor)">
+          <tr class="hb-row" data-house="thor">
             <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch thor"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><g transform="rotate(-24 32 32)"><rect x="13" y="8" width="38" height="20" rx="3" /><path d="M20 8v20M44 8v20" /><rect x="28.5" y="28" width="7" height="25" rx="2" /><path d="M28.5 36h7M28.5 42h7M28.5 48h7M32 53v4" /><circle cx="32" cy="59.5" r="2.5" /></g><path class="fill" d="M54 26l-9 13h6l-5 11 11-15h-6l5-9Z" /></svg></i><span class="hb-name">Thor<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
+            <th scope="row" class="hb-house"><button type="button" class="hb-house-in" aria-expanded="false"><i class="standing-swatch thor"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><g transform="rotate(-24 32 32)"><rect x="13" y="8" width="38" height="20" rx="3" /><path d="M20 8v20M44 8v20" /><rect x="28.5" y="28" width="7" height="25" rx="2" /><path d="M28.5 36h7M28.5 42h7M28.5 48h7M32 53v4" /><circle cx="32" cy="59.5" r="2.5" /></g><path class="fill" d="M54 26l-9 13h6l-5 11 11-15h-6l5-9Z" /></svg></i><span class="hb-name">Thor<span class="visually-hidden"> game breakdown</span></span></button></th>
+            <td class="hb-medal hb-gold">0</td>
+            <td class="hb-medal hb-silver">0</td>
+            <td class="hb-total"><span class="hb-points">0</span><span class="hb-arrow" aria-hidden="true"></span></td>
           </tr>
-          <tr class="hb-row" data-house="ironman" style="--house: var(--hc-ironman)">
+          <tr class="hb-row" data-house="ironman">
             <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch ironman"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" /><circle cx="32" cy="32" r="17" /><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5" /><path d="M32 21l9.5 16.5h-19Z" /></svg></i><span class="hb-name">Ironman<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
+            <th scope="row" class="hb-house"><button type="button" class="hb-house-in" aria-expanded="false"><i class="standing-swatch ironman"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" /><circle cx="32" cy="32" r="17" /><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5" /><path d="M32 21l9.5 16.5h-19Z" /></svg></i><span class="hb-name">Ironman<span class="visually-hidden"> game breakdown</span></span></button></th>
+            <td class="hb-medal hb-gold">0</td>
+            <td class="hb-medal hb-silver">0</td>
+            <td class="hb-total"><span class="hb-points">0</span><span class="hb-arrow" aria-hidden="true"></span></td>
           </tr>
-          <tr class="hb-row" data-house="loki" style="--house: var(--hc-loki)">
+          <tr class="hb-row" data-house="loki">
             <td class="hb-rank">—</td>
-            <th scope="row" class="hb-house"><span class="hb-house-in"><i class="standing-swatch loki"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M20 58V36c0-8 5-14 12-14s12 6 12 14v22" /><path d="M26 58V40c0-4 2.7-7 6-7s6 3 6 7v18" /><path d="M23 27C14 24 8 15 9 3c4 9 9 13 16 15M41 27c9-3 15-12 14-24-4 9-9 13-16 15" /><path d="M20 46h6M38 46h6" /></svg></i><span class="hb-name">Loki<span class="hb-bar" aria-hidden="true"><i></i></span></span></span></th>
-            <td class="hb-sport" data-sport="carrom">0</td><td class="hb-sport" data-sport="tt">0</td><td class="hb-sport" data-sport="chess">0</td><td class="hb-sport" data-sport="cricket">0</td>
-            <td class="hb-total">0</td>
+            <th scope="row" class="hb-house"><button type="button" class="hb-house-in" aria-expanded="false"><i class="standing-swatch loki"><svg class="mini-crest" aria-hidden="true" viewBox="0 0 64 64"><path d="M20 58V36c0-8 5-14 12-14s12 6 12 14v22" /><path d="M26 58V40c0-4 2.7-7 6-7s6 3 6 7v18" /><path d="M23 27C14 24 8 15 9 3c4 9 9 13 16 15M41 27c9-3 15-12 14-24-4 9-9 13-16 15" /><path d="M20 46h6M38 46h6" /></svg></i><span class="hb-name">Loki<span class="visually-hidden"> game breakdown</span></span></button></th>
+            <td class="hb-medal hb-gold">0</td>
+            <td class="hb-medal hb-silver">0</td>
+            <td class="hb-total"><span class="hb-points">0</span><span class="hb-arrow" aria-hidden="true"></span></td>
           </tr>
         </tbody>
       </table>
+      <p class="board-note" id="team-point-adjustments" hidden>Team ranks include point adjustments.</p>
     </div>
 
     <div class="board-panel" id="board-players" role="tabpanel" aria-labelledby="board-tab-players" hidden>

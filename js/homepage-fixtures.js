@@ -75,11 +75,12 @@ const initialStandings = window.MPL_RESULTS || {};
 export function formatStandings(data, lookup = describe(data)) {
   const houses = {};
   const houseTotals = {};
+  const houseMedals = {};
   for (const row of data.mpl_leaderboard) {
     const team = lookup.teams.get(row.team_id);
     if (!team) continue;
     houses[team.slug] = Object.fromEntries(Object.entries(row.by_sport).map(([id, points]) => [lookup.sports.get(id)?.code, points]));
-    houseTotals[team.slug] = { total: row.total, rank: row.rank };
+    houseTotals[team.slug] = { total: row.total, rank: row.rank, matchPoints: row.match_points, adjustments: row.adjustments };
   }
 
   const cricketTeams = new Map(data.teams.toSorted((a, b) => a.display_order - b.display_order).map(team => [
@@ -91,6 +92,15 @@ export function formatStandings(data, lookup = describe(data)) {
     const match = lookup.matches.get(result.match_id);
     const sport = lookup.sports.get(match?.sport_id)?.code;
     if (!sport) continue;
+    if (match.stage === 'final' && match.status === 'completed' && result.winner_side != null) {
+      for (const [i, entryId] of [result.entry_a, result.entry_b].entries()) {
+        const team = lookup.teams.get(lookup.entries.get(entryId)?.team_id);
+        if (!team) continue;
+        const medals = ((houseMedals[team.slug] ||= {})[sport] ||= { gold: 0, silver: 0 });
+        const medal = result.winner_side === i + 1 ? 'gold' : 'silver';
+        medals[medal] += 1;
+      }
+    }
     if (sport === 'cricket') {
       if (match.status !== 'completed') continue;
       for (const [i, entryId] of [result.entry_a, result.entry_b].entries()) {
@@ -156,7 +166,7 @@ export function formatStandings(data, lookup = describe(data)) {
   const newest = [...data.match_results, ...data.point_adjustments].map(row => row.updated_at).sort().at(-1);
   const updated = newest ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short',
     hour: 'numeric', minute: '2-digit', timeZone: data.season.time_zone }).format(new Date(newest)) : '';
-  return { houses, houseTotals, cricketTeams: [...cricketTeams.values()], entries, pools, updated };
+  return { houses, houseTotals, houseMedals, cricketTeams: [...cricketTeams.values()], entries, pools, updated };
 }
 
 async function start() {
