@@ -57,7 +57,7 @@ begin
   for v_fixture in select jsonb_array_elements(document->'pools') from mpl_import_source loop
     select id into strict v_sport from public.sports where season_id = v_season and code = v_fixture->>'sport';
     insert into public.pools(season_id,sport_id,name,qualify_count,qualification_ready,tiebreakers)
-    values (v_season,v_sport,v_fixture->>'name',1,true,
+    values (v_season,v_sport,v_fixture->>'name',case when v_fixture->>'sport' = 'tt' then 2 else 1 end,true,
       case v_fixture->>'sport' when 'chess' then array['won'] else array['net_score'] end)
     returning id into v_pool;
 
@@ -100,20 +100,20 @@ begin
       end if;
       insert into public.match_slots(season_id,sport_id,match_id,side,source,entry_id,source_match_id,source_pool_id,pool_rank)
       values(v_season,v_sport,v_match,v_side,v_slot->>'kind',v_entry,v_source_match,v_source_pool,
-        case when v_source_pool is not null then 1 end);
+        case when v_source_pool is not null then coalesce((v_slot->>'pool_rank')::int,1) end);
     end loop;
   end loop;
 
   perform mpl_private.refresh_progression(v_season);
-  if (select count(*) from public.matches where season_id = v_season and status = 'scheduled') <> 43 then
-    raise exception 'Expected all 43 published fixtures to be Scheduled';
+  if (select count(*) from public.matches where season_id = v_season and status = 'scheduled') <> 45 then
+    raise exception 'Expected all 45 fixtures outside the cricket playoffs to be Scheduled';
   end if;
-  if (select count(*) from public.match_slots where season_id = v_season) <> 86 then
+  if (select count(*) from public.match_slots where season_id = v_season) <> 90 then
     raise exception 'Expected exactly two slots per match';
   end if;
   perform mpl_private.schedule_season3_cricket(v_season);
   perform mpl_private.audit(v_season,'fixtures.import',v_season,'Imported the Season 3 schedule, including the cricket playoffs',null,
-    jsonb_build_object('matches',46,'status','scheduled'));
+    jsonb_build_object('matches',48,'status','scheduled'));
 end $$;
 
 commit;

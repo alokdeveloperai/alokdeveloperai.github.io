@@ -586,23 +586,69 @@
       ]
     },
     {
-      "id": "TT09",
+      "id": "TT-SF1",
       "session": "Lunch",
       "sport": "tt",
+      "stage": "semi-final",
+      "a": "Pool A qualifier 1",
+      "b": "Pool B qualifier 2",
+      "tbd": true,
+      "stage_label": "Semi-final 1",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "pool",
+          "pool": "Pool A",
+          "pool_rank": 1
+        },
+        {
+          "kind": "pool",
+          "pool": "Pool B",
+          "pool_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "TT-SF2",
+      "session": "Lunch",
+      "sport": "tt",
+      "stage": "semi-final",
+      "a": "Pool B qualifier 1",
+      "b": "Pool A qualifier 2",
+      "tbd": true,
+      "stage_label": "Semi-final 2",
+      "match_date": "2026-12-18",
+      "slots": [
+        {
+          "kind": "pool",
+          "pool": "Pool B",
+          "pool_rank": 1
+        },
+        {
+          "kind": "pool",
+          "pool": "Pool A",
+          "pool_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "TT09",
+      "session": "Tea",
+      "sport": "tt",
       "stage": "final",
-      "a": "TT05 winner",
-      "b": "TT07 winner",
+      "a": "Winner of TT-SF1",
+      "b": "Winner of TT-SF2",
       "tbd": true,
       "stage_label": "Grand Final",
       "match_date": "2026-12-18",
       "slots": [
         {
           "kind": "winner",
-          "match": "TT05"
+          "match": "TT-SF1"
         },
         {
           "kind": "winner",
-          "match": "TT07"
+          "match": "TT-SF2"
         }
       ]
     },

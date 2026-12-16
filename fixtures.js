@@ -30,7 +30,7 @@ window.MPL_FIXTURES = [
   { id: 'M14', day: 18, session: 'Lunch', sport: 'carrom', stage: 'Semi-final 2', a: 'Pool C winner', b: 'Pool D winner', tbd: true },
   { id: 'M15', day: 18, session: 'Tea',   sport: 'carrom', stage: 'Grand Final', a: 'M13 winner', b: 'M14 winner', tbd: true },
 
-  // ── Table tennis · 8 pairs, 2 pools, 9 matches
+  // ── Table tennis · 8 pairs, 2 pools, 11 matches
   { id: 'TT01', day: 14, session: 'Lunch', sport: 'tt', stage: 'Pool A', a: 'Vikash & Suyash', b: 'Gurusharan & Suraj C' },
   { id: 'TT02', day: 14, session: 'Tea',   sport: 'tt', stage: 'Pool A', a: 'Nikhil & Divya', b: 'Mohit & Gopal' },
   { id: 'TT03', day: 15, session: 'Lunch', sport: 'tt', stage: 'Pool B', a: 'Trashika & Vishal', b: 'Sagar & Rohan' },
@@ -39,7 +39,9 @@ window.MPL_FIXTURES = [
   { id: 'TT06', day: 16, session: 'Tea',   sport: 'tt', stage: 'Pool A', a: 'TT01 loser', b: 'TT02 loser', tbd: true },
   { id: 'TT07', day: 17, session: 'Lunch', sport: 'tt', stage: 'Pool B', a: 'TT03 winner', b: 'TT04 winner', tbd: true },
   { id: 'TT08', day: 17, session: 'Tea',   sport: 'tt', stage: 'Pool B', a: 'TT03 loser', b: 'TT04 loser', tbd: true },
-  { id: 'TT09', day: 18, session: 'Lunch', sport: 'tt', stage: 'Grand Final', a: 'TT05 winner', b: 'TT07 winner', tbd: true },
+  { id: 'TT-SF1', day: 18, session: 'Lunch', sport: 'tt', stage: 'Semi-final 1', a: 'Pool A qualifier 1', b: 'Pool B qualifier 2', tbd: true },
+  { id: 'TT-SF2', day: 18, session: 'Lunch', sport: 'tt', stage: 'Semi-final 2', a: 'Pool B qualifier 1', b: 'Pool A qualifier 2', tbd: true },
+  { id: 'TT09', day: 18, session: 'Tea', sport: 'tt', stage: 'Grand Final', a: 'Winner of TT-SF1', b: 'Winner of TT-SF2', tbd: true },
 
   // ── Chess · 16 players, 4 pools, 19 matches
   { id: 'CH01', day: 14, session: 'Lunch', sport: 'chess', stage: 'Pool A', a: 'Vikash Kushwaha', b: 'Aman Tomar' },
