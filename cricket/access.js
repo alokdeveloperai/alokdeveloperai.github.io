@@ -4,7 +4,7 @@ const status = document.getElementById('scoring-access');
 try {
   const client = await requireAdmin('../admin/');
   if (client) {
-    const { loadTournament } = await import('./scorecard.mjs');
+    const { loadTournament } = await import('./scorecard.js');
     await loadTournament(client);
     document.getElementById('scoring-app').hidden = false;
     status.hidden = true;

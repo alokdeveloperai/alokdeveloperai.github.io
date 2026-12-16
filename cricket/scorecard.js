@@ -2,8 +2,8 @@ import {
   activeInnings, adjustSquad, allowedDismissals, availableBowlers, availableReplacements, deliveryCrossed, dismissalLabels,
   endInnings, newMatch, overs, resultLabel, reviseDelivery, scoreBall, setBatter, setBowler, startInnings, summarize,
   targetFor, teamsFor
-} from './scoring.mjs';
-import { cricketTournament, drawCricketSemifinals, setCricketSemifinals } from './fixtures.mjs';
+} from './scoring.js';
+import { cricketTournament, drawCricketSemifinals, setCricketSemifinals } from './fixtures.js';
 
 const get = id => document.getElementById(id);
 const setup = get('setup-form');
