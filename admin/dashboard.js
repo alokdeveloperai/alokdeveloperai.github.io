@@ -714,10 +714,13 @@ function renderRecords(rows, matches) {
         const title = element('span', 'record-title', matches ? row.code : titleFor(current, row));
         if (matches) {
           const sport = lookup.sports.get(row.sport_id);
-          const meta = [sport?.name, row.session_label || row.starts_at?.slice(0, 5), row.stage_label || row.stage].filter(Boolean);
+          const slots = lookup.slots.get(row.id) || [];
+          const hasPairing = slots.some(slot => slot.resolved_entry_id || slot.source_match_id || slot.source_pool_id);
+          const meta = [sport?.name, row.session_label || row.starts_at?.slice(0, 5), row.stage_label || row.stage,
+            hasPairing && row.fixture_note].filter(Boolean);
           title.append(element('small', 'record-meta', meta.join(' · ')));
-          const sides = (lookup.slots.get(row.id) || []).map(lookup.slotName);
-          title.append(element('span', 'record-participants', row.fixture_note || sides.join(' vs ')));
+          const pairing = slots.map(lookup.slotName).join(' vs ');
+          title.append(element('span', 'record-participants', hasPairing ? pairing : row.fixture_note || pairing));
           link.dataset.sport = sport?.code || '';
           const state = element('span', 'record-status', statusLabel[row.status]);
           state.dataset.status = row.status;
