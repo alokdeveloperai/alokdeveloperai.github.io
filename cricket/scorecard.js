@@ -1,7 +1,7 @@
 import {
-  activeInnings, adjustSquad, allowedDismissals, availableBowlers, availableReplacements, deliveryCrossed, dismissalLabels,
-  endInnings, newMatch, overs, resultLabel, reviseDelivery, scoreBall, setBatter, setBowler, startInnings, summarize,
-  targetFor, teamsFor
+  activeInnings, adjustSquad, allowedDismissals, availableBowlers, availableReplacements, canReopenInnings,
+  deliveryCrossed, dismissalLabels, endInnings, newMatch, nextDelivery, overs, reopenInnings, resultLabel,
+  reviseDelivery, scoreBall, setBatter, setBowler, startInnings, summarize, targetFor, teamsFor
 } from './scoring.js';
 import { cricketTournament, drawCricketSemifinals, setCricketSemifinals } from './fixtures.js';
 
@@ -16,6 +16,8 @@ const wicketForm = get('wicket-form');
 const editForm = get('edit-form');
 const editDialog = get('delivery-edit');
 const previousDialog = get('previous-scorecard');
+const wicketPicker = get('wicket-picker');
+const lineupPicker = get('lineup-picker');
 const deliveryForms = [extrasForm, wicketForm];
 const wicketOptions = get('wicket-options');
 const extrasOptions = get('extras-options');
@@ -55,16 +57,61 @@ function selectField(parent, key, label, items, required = true) {
   return select;
 }
 
+function openPicker(dialog, options, onChoose, selected) {
+  const list = dialog.querySelector('.picker-choices');
+  list.replaceChildren(...options.map(([value, label]) => {
+    const option = node('button', label);
+    option.type = 'button';
+    if (value === selected) option.setAttribute('aria-current', 'true');
+    option.addEventListener('click', () => {
+      dialog.close();
+      onChoose(value);
+    });
+    return option;
+  }));
+  dialog.showModal();
+  (list.querySelector('[aria-current="true"]') || list.firstElementChild)?.focus();
+}
+
+function lineupField(parent, key, label, names, selected = '') {
+  const select = node('select');
+  select.name = key;
+  select.required = true;
+  select.hidden = true;
+  choices(select, names, 'Choose a player');
+  select.value = selected;
+
+  const trigger = node('button', '', 'lineup-player');
+  trigger.type = 'button';
+  trigger.disabled = !names.length;
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-controls', lineupPicker.id);
+  const name = node('strong', select.value || (names.length ? 'Choose a player' : 'No eligible players'));
+  trigger.append(node('span', label), name);
+  trigger.addEventListener('click', () => {
+    get('lineup-picker-heading').textContent = label;
+    openPicker(lineupPicker, names.map(player => [player, player]), player => {
+      select.value = player;
+      name.textContent = player;
+      lineup.querySelector('[type="submit"]').disabled = !lineup.checkValidity();
+      trigger.focus();
+    }, select.value);
+  });
+  parent.append(trigger, select);
+}
+
 function error(message = '') {
   get('scoring-error').textContent = message;
   get('scoring-error').hidden = !message;
 }
 
-function save() {
+function save(state = { match, history, previousMatches }) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ match, history, previousMatches }));
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    return true;
   } catch {
     error('This browser could not save the match. Keep this tab open while scoring.');
+    return false;
   }
 }
 
@@ -83,6 +130,24 @@ function update(fn, label, onError = error) {
   if (label) history.push({ match: before, label });
   save();
   render();
+  return true;
+}
+
+function replaceScorecards(nextMatch, nextPreviousMatches, nextHistory = []) {
+  error();
+  if (!save({ match: nextMatch, history: nextHistory, previousMatches: nextPreviousMatches })) return false;
+  const switching = nextMatch !== match;
+  match = nextMatch;
+  history = nextHistory;
+  previousMatches = nextPreviousMatches;
+  if (switching) {
+    cardIndex = Math.max(0, (match?.innings.length ?? 1) - 1);
+    matchLogWasOpen = false;
+    get('squad-options').open = false;
+    get('squad-feedback').textContent = '';
+  }
+  render();
+  if (switching) resetDeliveryForms();
   return true;
 }
 
@@ -129,23 +194,21 @@ function renderLineup(innings) {
   if (opening) {
     const battingIndex = match.innings.length;
     const { batting, fielding } = teamsFor(match, { batting: battingIndex });
-    const striker = selectField(fields, 'striker', `${batting.name} striker`, batting.players);
-    const nonStriker = selectField(fields, 'nonStriker', 'Non-striker', batting.players);
-    const firstBowler = selectField(fields, 'bowler', `${fielding.name} opening bowler`, fielding.players);
-    striker.value = batting.players[0];
-    nonStriker.value = batting.players[1];
-    firstBowler.value = fielding.players[0];
+    lineupField(fields, 'striker', `${batting.name} striker`, batting.players, batting.players[0]);
+    lineupField(fields, 'nonStriker', 'Non-striker', batting.players, batting.players[1]);
+    lineupField(fields, 'bowler', `${fielding.name} opening bowler`, fielding.players, fielding.players[0]);
   } else {
     if (missingBatter) {
       const { batting } = teamsFor(match, innings);
-      selectField(fields, 'batter', innings.striker ? 'Incoming non-striker' : 'Incoming striker',
+      lineupField(fields, 'batter', innings.striker ? 'Incoming non-striker' : 'Incoming striker',
         batting.players.filter(name => !innings.batters.includes(name)));
     }
-    if (missingBowler) selectField(fields, 'bowler', 'Bowler for the next over', availableBowlers(match, innings));
+    if (missingBowler) lineupField(fields, 'bowler', 'Bowler for the next over', availableBowlers(match, innings));
   }
   const submit = node('button', opening ? (innings ? 'Start chase' : 'Start innings') : 'Confirm players', 'cricket-primary');
   submit.type = 'submit';
   lineup.append(fields, submit);
+  submit.disabled = !lineup.checkValidity();
 }
 
 function renderPitch(innings, score) {
@@ -189,7 +252,7 @@ function wicketText(wicket, bowler) {
 
 function describeBall(ball) {
   const dismissal = ball.wicket ? ` · ${ball.wicket.batter} out · ${wicketText(ball.wicket, ball.bowler)}` : '';
-  return `${ball.over}.${ball.ball} · ${ball.bowler} to ${ball.striker} · ${ballText(ball)}${dismissal}`;
+  return `Over ${ball.over} · Ball ${ball.ball} · ${ball.bowler} to ${ball.striker} · ${ballText(ball)}${dismissal}`;
 }
 
 function renderOvers(innings) {
@@ -339,16 +402,20 @@ const completedDate = new Intl.DateTimeFormat('en-IN', {
 });
 const matchTitle = game => game.teams.map(team => team.name).join(' vs ');
 
-function completedScore(game) {
+function recordedScore(game) {
   return game.innings.map(innings => {
     const score = summarize(innings);
     return `${game.teams[innings.batting].name} ${score.runs}/${score.wickets} (${overs(score.balls)} ov)`;
   }).join(' · ');
 }
 
+function savedMatchSummary(game) {
+  return [resultLabel(game) || 'In progress', recordedScore(game)].filter(Boolean).join(' · ');
+}
+
 function openPrevious(game) {
   get('previous-match-heading').textContent = matchTitle(game);
-  get('previous-result').textContent = `${resultLabel(game)} · ${completedScore(game)}`;
+  get('previous-result').textContent = savedMatchSummary(game);
   function select(index) {
     renderInningsTabs(game, index, get('previous-tabs'), select);
     renderInningsCard(game, index, get('previous-card'), false);
@@ -357,13 +424,49 @@ function openPrevious(game) {
   previousDialog.showModal();
 }
 
+function focusScoring() {
+  (lineup.querySelector('.lineup-player:not(:disabled)') || get('scoring-title')).focus();
+}
+
+function reopenCurrentInnings() {
+  if (update(() => reopenInnings(match), 'innings reopening')) {
+    resetDeliveryForms();
+    focusScoring();
+  }
+}
+
+function resumePrevious(game) {
+  if (game === match) {
+    reopenCurrentInnings();
+    return;
+  }
+  const reopened = structuredClone(game);
+  const reopening = Boolean(resultLabel(game)) && canReopenInnings(game);
+  const saved = previousMatches.filter(savedGame => savedGame !== game);
+  if (match) saved.unshift(match);
+  if (reopening) {
+    reopenInnings(reopened);
+    delete reopened.completedAt;
+  }
+  const reopeningHistory = reopening ? [{ match: game, label: 'innings reopening' }] : [];
+  if (replaceScorecards(reopened, saved, reopeningHistory)) focusScoring();
+}
+
+function deletePrevious(game) {
+  if (!window.confirm(`Delete the saved scorecard for ${matchTitle(game)} from this browser?`)) return;
+  const deleted = game === match
+    ? replaceScorecards(null, previousMatches)
+    : replaceScorecards(match, previousMatches.filter(saved => saved !== game), history);
+  if (deleted) get('previous-heading').focus();
+}
+
 function renderPreviousMatches() {
   const games = match && resultLabel(match) ? [match, ...previousMatches] : previousMatches;
   get('previous-empty').hidden = games.length > 0;
   get('previous-list').replaceChildren(...games.map(game => {
     const row = node('li', '', 'previous-match');
     const summary = node('div');
-    summary.append(node('h3', matchTitle(game)), node('p', `${resultLabel(game)} · ${completedScore(game)}`));
+    summary.append(node('h3', matchTitle(game)), node('p', savedMatchSummary(game)));
     if (game.completedAt) {
       const time = node('time', completedDate.format(new Date(game.completedAt)));
       time.dateTime = game.completedAt;
@@ -373,9 +476,31 @@ function renderPreviousMatches() {
     view.type = 'button';
     view.setAttribute('aria-label', `View scorecard for ${matchTitle(game)}`);
     view.addEventListener('click', () => openPrevious(game));
-    row.append(summary, view);
+    const actions = node('div', '', 'previous-actions');
+    actions.append(view);
+    if (!resultLabel(game) || canReopenInnings(game)) {
+      const resume = node('button', 'Resume scoring');
+      resume.type = 'button';
+      resume.setAttribute('aria-label', `Resume scoring ${matchTitle(game)}`);
+      resume.addEventListener('click', () => resumePrevious(game));
+      actions.append(resume);
+    }
+    const remove = node('button', 'Delete', 'delete-scorecard');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Delete scorecard for ${matchTitle(game)}`);
+    remove.addEventListener('click', () => deletePrevious(game));
+    actions.append(remove);
+    row.append(summary, actions);
     return row;
   }));
+}
+
+function scoringHeading(innings, nextBall, overComplete) {
+  if (resultLabel(match)) return 'Match complete';
+  if (!innings) return 'Opening lineup';
+  if (innings.closed) return 'Start second innings';
+  if (overComplete) return 'Choose the next bowler';
+  return `Over ${nextBall.over} · Ball ${nextBall.ball}`;
 }
 
 function render() {
@@ -386,6 +511,8 @@ function render() {
   if (!match) return;
   const innings = activeInnings(match);
   const score = innings && summarize(innings);
+  const nextBall = score && nextDelivery(score.balls);
+  const overComplete = innings && !innings.closed && !innings.bowler && nextBall.ball === 1 && score.balls > 0;
   const previousUpdate = history.at(-1)?.label;
   get('match-heading').textContent = matchTitle(match);
   const published = get('published-fixture');
@@ -396,18 +523,21 @@ function render() {
   }
   teamTotals();
   get('match-situation').textContent = situation(innings, score);
-  get('scoring-title').textContent = resultLabel(match) ? 'Match complete' : !innings ? 'Opening lineup'
-    : innings.closed ? 'Start second innings' : `Over ${Math.floor(score.balls / 6) + 1} · Ball ${score.balls % 6 + 1}`;
+  get('scoring-title').textContent = scoringHeading(innings, nextBall, overComplete);
   const lastBall = innings?.deliveries.at(-1);
-  get('last-update').textContent = innings?.closed ? innings.closed : innings?.freeHit ? 'Free hit on the next ball'
-    : lastBall ? describeBall(lastBall) : '';
+  get('last-update').textContent = innings?.closed ? innings.closed : overComplete ? `Over ${nextBall.over - 1} complete.`
+    : innings?.freeHit ? 'Free hit on the next ball' : lastBall ? `Last delivery · ${describeBall(lastBall)}` : '';
   get('undo-score').disabled = !previousUpdate;
   get('undo-score').title = previousUpdate ? `Undo ${previousUpdate}` : '';
   renderPitch(innings, score);
   renderLineup(innings);
   renderSquads();
   get('ball-entry').hidden = Boolean(!innings || innings.closed || !lineup.hidden);
-  get('finish-controls').hidden = Boolean(!innings || innings.closed || !innings.deliveries.length);
+  const canClose = Boolean(innings && !innings.closed && innings.deliveries.length);
+  const canReopen = canReopenInnings(match);
+  get('end-innings').hidden = !canClose;
+  get('reopen-innings').hidden = !canReopen;
+  get('finish-controls').hidden = !canClose && !canReopen;
   renderOvers(innings);
   renderCard();
 }
@@ -488,12 +618,12 @@ function resetDeliveryForms() {
 function postBall(action, moveFocus) {
   if (!update(() => scoreBall(match, action), 'last ball')) return;
   resetDeliveryForms();
-  if (!lineup.hidden) lineup.querySelector('select')?.focus();
+  if (!lineup.hidden) focusScoring();
   else if (moveFocus || get('ball-entry').hidden) get('scoring-title').focus();
 }
 
 for (const runs of [0, 1, 2, 3, 4, 6]) {
-  const quick = node('button', runs === 0 ? '•' : runs);
+  const quick = node('button', runs);
   quick.type = 'button';
   quick.setAttribute('aria-label', runs === 0 ? 'Dot ball' : runs === 1 ? '1 run' : `${runs} runs`);
   if (runs > 3) quick.dataset.boundary = '';
@@ -505,18 +635,28 @@ for (const runs of [0, 1, 2, 3, 4, 6]) {
 const wicketButton = node('button', 'W', 'quick-wicket');
 wicketButton.type = 'button';
 wicketButton.setAttribute('aria-label', 'Wicket');
-wicketButton.setAttribute('aria-controls', 'wicket-options');
+wicketButton.setAttribute('aria-haspopup', 'dialog');
+wicketButton.setAttribute('aria-controls', wicketPicker.id);
 wicketButton.addEventListener('click', () => {
-  updateDismissals();
-  extrasOptions.open = false;
-  wicketOptions.open = true;
-  setTimeout(() => { if (wicketOptions.open) wicketForm.elements.dismissal.focus(); }, 0);
+  const innings = activeInnings(match);
+  const options = allowedDismissals(wicketForm.elements.delivery.value, innings.freeHit)
+    .map(type => [type, dismissalLabels[type]]);
+  openPicker(wicketPicker, options, type => {
+    updateDismissals();
+    const dismissal = wicketForm.elements.dismissal;
+    dismissal.value = type;
+    dismissal.dispatchEvent(new Event('change'));
+    extrasOptions.open = false;
+    wicketOptions.open = true;
+    const field = get('wicket-fields').querySelector('select') || wicketForm.querySelector('button[type="submit"]');
+    field.focus();
+  });
 });
 get('quick-runs').append(wicketButton);
 
 get('quick-extras').addEventListener('click', event => {
   const delivery = event.target.closest('button[data-extra]')?.dataset.extra;
-  if (delivery) postBall({ delivery, credit: delivery === 'wide' ? 'wide' : 'bat', runs: 0 }, true);
+  if (delivery) postBall({ delivery, credit: delivery === 'wide' ? 'wide' : 'bat', runs: 0 }, false);
 });
 
 setup.addEventListener('submit', event => {
@@ -531,7 +671,7 @@ setup.addEventListener('submit', event => {
     match = { ...draft, fixture: { id: fixture.id, code: fixture.code } };
   })) {
     get('squad-feedback').textContent = '';
-    lineup.querySelector('select')?.focus();
+    focusScoring();
   }
 });
 
@@ -742,10 +882,9 @@ get('close-previous').addEventListener('click', () => previousDialog.close());
 
 get('end-innings').addEventListener('click', () => {
   if (!window.confirm('Close this innings at the current score?')) return;
-  if (update(() => endInnings(match), 'innings closure')) {
-    (lineup.querySelector('select') || get('scoring-title')).focus();
-  }
+  if (update(() => endInnings(match), 'innings closure')) focusScoring();
 });
+get('reopen-innings').addEventListener('click', reopenCurrentInnings);
 
 get('undo-score').addEventListener('click', () => {
   const previous = history.pop();
@@ -760,20 +899,8 @@ get('undo-score').addEventListener('click', () => {
 });
 
 get('reset-match').addEventListener('click', () => {
-  const finished = Boolean(resultLabel(match));
-  const message = match.fixture ? 'Discard this unfinished scorecard and start a new one? Its fixture will stay in Match Centre.'
-    : 'Discard this unfinished scorecard and start a new one?';
-  if (!finished && !window.confirm(message)) return;
-  update(() => {
-    if (finished) previousMatches.unshift(match);
-    match = null;
-    history = [];
-    cardIndex = 0;
-    matchLogWasOpen = false;
-  });
-  resetDeliveryForms();
-  get('squad-options').open = false;
-  setup.elements.first.focus();
+  if (!resultLabel(match) && !window.confirm('Save this scorecard for later and set up a new match?')) return;
+  if (replaceScorecards(null, [match, ...previousMatches])) setup.elements.fixture.focus();
 });
 
 try {

@@ -7,6 +7,8 @@ const fieldedWickets = ['caught', 'stumped', 'run-out'];
 
 export const activeInnings = match => match?.innings.at(-1);
 export const overs = balls => `${Math.floor(balls / 6)}.${balls % 6}`;
+export const nextDelivery = balls => ({ over: Math.floor(balls / 6) + 1, ball: balls % 6 + 1 });
+export const canReopenInnings = match => activeInnings(match)?.closed === 'Closed by scorer';
 
 function requireScore(condition, message) {
   if (!condition) throw new Error(message);
@@ -213,7 +215,7 @@ export function scoreBall(match, action) {
   }
   const legal = delivery === 'legal';
   innings.deliveries.push({
-    over: Math.floor(before.balls / 6) + 1, ball: before.balls % 6 + 1,
+    ...nextDelivery(before.balls),
     striker: innings.striker, nonStriker: innings.nonStriker, bowler: innings.bowler, delivery, credit, runs, crossed: Boolean(crossed),
     boundary: credit === 'bat' && Boolean(boundary), freeHit: innings.freeHit, wicket
   });
@@ -241,6 +243,13 @@ export function endInnings(match) {
   const innings = activeInnings(match);
   requireScore(innings && !innings.closed && innings.deliveries.length, 'Record a delivery before closing the innings.');
   innings.closed = 'Closed by scorer';
+}
+
+export function reopenInnings(match) {
+  requireScore(canReopenInnings(match), 'Choose an innings that was closed by the scorer.');
+  const innings = activeInnings(match);
+  innings.closed = '';
+  innings.wicketLimit = teamsFor(match, innings).batting.players.length - 1;
 }
 
 export function deliveryCrossed(innings, index) {

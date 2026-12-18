@@ -74,15 +74,68 @@
       </section>
 
       <div id="match" hidden>
+        <header class="match-header">
+          <h2 id="match-heading"></h2>
+          <button id="reset-match" type="button">New match</button>
+        </header>
         <section class="score-strip" aria-labelledby="match-heading">
-          <header>
-            <h2 id="match-heading"></h2>
-            <button id="reset-match" type="button">New match</button>
-          </header>
           <div class="team-totals" id="team-totals"></div>
           <p id="match-situation" class="match-situation" aria-live="polite"></p>
-          <a id="published-fixture" hidden>View in Match Centre</a>
         </section>
+        <div class="cricket-workspace">
+          <section class="cricket-panel scoring-panel" aria-labelledby="scoring-title">
+            <div class="scoring-head">
+              <h2 id="scoring-title" tabindex="-1">Score a ball</h2>
+              <button id="undo-score" type="button" disabled>Undo last update</button>
+            </div>
+            <p id="last-update" class="cricket-note" role="status"></p>
+            <div id="pitch" class="pitch" hidden></div>
+            <form id="lineup-form" hidden></form>
+
+            <div id="ball-entry" hidden>
+              <div class="delivery-pad" role="group" aria-label="Quick ball outcomes">
+                <div class="quick-runs" id="quick-runs"></div>
+                <div id="quick-extras" class="quick-extras">
+                  <button type="button" data-extra="wide">Wide +1</button>
+                  <button type="button" data-extra="no-ball">No-ball +1</button>
+                </div>
+              </div>
+              <details id="extras-options" name="ball-outcome" class="delivery-options">
+                <summary>Other extras or runs</summary>
+                <form id="extras-form">
+                  <button type="submit" class="cricket-primary">Record delivery</button>
+                </form>
+              </details>
+              <details id="wicket-options" name="ball-outcome" class="delivery-options">
+                <summary>Wickets</summary>
+                <form id="wicket-form">
+                  <div class="cricket-fields" id="dismissal-picker"></div>
+                  <div class="cricket-fields" id="wicket-fields"></div>
+                  <details class="delivery-more" id="wicket-delivery">
+                    <summary>Extra or runs on this ball</summary>
+                  </details>
+                  <button type="submit" class="cricket-primary">Record wicket</button>
+                </form>
+              </details>
+            </div>
+            <div id="finish-controls" class="finish-controls" hidden>
+              <button id="end-innings" type="button">Close innings early</button>
+              <button id="reopen-innings" type="button" hidden>Reopen innings</button>
+            </div>
+          </section>
+
+          <section class="cricket-panel over-panel" aria-labelledby="over-heading">
+            <h2 id="over-heading">Recent overs</h2>
+            <p class="cricket-note" id="edit-hint" hidden>Select a delivery to edit it.</p>
+            <div id="over-history"></div>
+          </section>
+        </div>
+
+        <section class="cricket-panel cricket-card" aria-labelledby="card-heading">
+          <div class="scoring-head"><h2 id="card-heading" tabindex="-1">Scorecard</h2><div id="innings-tabs" class="innings-tabs" role="group" aria-label="Select innings"></div></div>
+          <div id="innings-card"></div>
+        </section>
+
         <details id="squad-options" class="cricket-panel squad-options">
           <summary>Manage squads</summary>
           <form id="squad-form">
@@ -102,67 +155,29 @@
           <p id="squad-feedback" role="status" class="cricket-note"></p>
           <div id="squad-rosters" class="squad-rosters"></div>
         </details>
-        <div class="cricket-workspace">
-          <section class="cricket-panel scoring-panel" aria-labelledby="scoring-title">
-            <div class="scoring-head">
-              <h2 id="scoring-title" tabindex="-1">Score a ball</h2>
-              <button id="undo-score" type="button" disabled>Undo last update</button>
-            </div>
-            <p id="last-update" class="cricket-note" role="status"></p>
-            <div id="pitch" class="pitch" hidden></div>
-            <form id="lineup-form" hidden></form>
-
-            <div id="ball-entry" hidden>
-              <div class="quick-runs" id="quick-runs" role="group" aria-label="Quick ball outcomes"></div>
-              <details id="extras-options" name="ball-outcome" class="delivery-options">
-                <summary>Extras</summary>
-                <div id="quick-extras" class="quick-extras">
-                  <button type="button" data-extra="wide">Wide +1</button>
-                  <button type="button" data-extra="no-ball">No-ball +1</button>
-                </div>
-                <details class="delivery-more">
-                  <summary>Other extras or runs</summary>
-                  <form id="extras-form">
-                    <button type="submit" class="cricket-primary">Record delivery</button>
-                  </form>
-                </details>
-              </details>
-              <details id="wicket-options" name="ball-outcome" class="delivery-options">
-                <summary>Wickets</summary>
-                <form id="wicket-form">
-                  <div class="cricket-fields" id="dismissal-picker"></div>
-                  <div class="cricket-fields" id="wicket-fields"></div>
-                  <details class="delivery-more" id="wicket-delivery">
-                    <summary>Extra or runs on this ball</summary>
-                  </details>
-                  <button type="submit" class="cricket-primary">Record wicket</button>
-                </form>
-              </details>
-            </div>
-            <div id="finish-controls" class="finish-controls" hidden>
-              <button id="end-innings" type="button">Close innings early</button>
-            </div>
-          </section>
-
-          <section class="cricket-panel over-panel" aria-labelledby="over-heading">
-            <h2 id="over-heading">Recent overs</h2>
-            <p class="cricket-note" id="edit-hint" hidden>Select a delivery to edit it.</p>
-            <div id="over-history"></div>
-          </section>
-        </div>
-
-        <section class="cricket-panel cricket-card" aria-labelledby="card-heading">
-          <div class="scoring-head"><h2 id="card-heading" tabindex="-1">Scorecard</h2><div id="innings-tabs" class="innings-tabs" role="group" aria-label="Select innings"></div></div>
-          <div id="innings-card"></div>
-        </section>
+        <a id="published-fixture" hidden>View in Match Centre</a>
       </div>
       <section id="previous-matches" class="cricket-panel" aria-labelledby="previous-heading">
-        <h2 id="previous-heading">Previous matches</h2>
-        <p id="previous-empty" class="cricket-note">Completed matches will appear here.</p>
+        <h2 id="previous-heading" tabindex="-1">Previous matches</h2>
+        <p id="previous-empty" class="cricket-note">Saved scorecards will appear here.</p>
         <ul id="previous-list"></ul>
       </section>
     </div>
   </main>
+  <dialog id="wicket-picker" aria-labelledby="wicket-picker-heading">
+    <div class="scoring-head">
+      <h2 id="wicket-picker-heading">Choose dismissal</h2>
+      <form method="dialog"><button type="submit">Cancel</button></form>
+    </div>
+    <div class="picker-choices" id="wicket-choices"></div>
+  </dialog>
+  <dialog id="lineup-picker" aria-labelledby="lineup-picker-heading">
+    <div class="scoring-head">
+      <h2 id="lineup-picker-heading"></h2>
+      <form method="dialog"><button type="submit">Cancel</button></form>
+    </div>
+    <div class="picker-choices" id="lineup-choices"></div>
+  </dialog>
   <dialog id="previous-scorecard" aria-labelledby="previous-match-heading">
     <div class="scoring-head">
       <h2 id="previous-match-heading"></h2>
