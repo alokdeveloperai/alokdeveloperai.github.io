@@ -18,6 +18,28 @@
 .cricket-intro > p, .cricket-note { margin: 0; font-size: .84rem; }
 .cricket-note { color: var(--ink-soft); }
 .cricket-note:empty { display: none; }
+.live-publishing { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1rem; padding-block: .65rem; }
+.live-publishing a, #live-fixture-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 700 .76rem var(--mono); text-underline-offset: .2em; }
+.live-cricket .score-strip { position: static; }
+.live-phase { padding: .2rem .5rem; background: var(--yellow); color: var(--ink); font: 700 .72rem var(--mono); }
+.live-last-ball { margin: .45rem 0 0; color: var(--paper); font-size: .81rem; }
+.live-last-ball:empty, .live-cricket .innings-tabs:empty { display: none; }
+.live-innings { margin-top: .85rem; }
+.live-innings .innings-tabs, .live-innings .cricket-note { margin-top: .55rem; }
+#live-overs { margin-top: .7rem; }
+.live-over { border-top: 1px solid var(--rule); }
+.live-over summary { min-height: 44px; padding: .6rem .2rem; cursor: pointer; font-size: .92rem; }
+.live-over summary span { margin-inline-start: .7rem; color: var(--ink-soft); font: 700 .72rem var(--mono); }
+.live-deliveries { margin: 0 0 .6rem; padding: 0; list-style: none; }
+.live-delivery { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: clamp(.5rem, 2vw, 1rem); padding: .55rem; border-bottom: 1px solid var(--rule); font-size: .83rem; }
+.live-delivery:nth-child(odd) { background: var(--paper); }
+.live-delivery-label, .live-delivery-detail, .live-delivery-score { display: grid; gap: .16rem; }
+.live-delivery-label, .live-delivery-score { font: 700 .72rem var(--mono); }
+.live-delivery-label { text-align: center; }
+.live-delivery-label .ball-pill { display: grid; place-content: center; }
+.live-delivery-detail { overflow-wrap: anywhere; }
+.live-delivery-detail span, .live-delivery-score span { color: var(--ink-soft); }
+.live-delivery-score { text-align: end; white-space: nowrap; }
 .cricket-content { padding-block: 1rem 2rem; }
 .cricket-panel, .score-strip { min-width: 0; padding: clamp(.85rem, 2.1vw, 1.35rem); border: 2px solid var(--ink); background: var(--cream); }
 .scoring-panel, #setup { box-shadow: inset 4px 0 0 var(--green); }

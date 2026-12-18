@@ -210,6 +210,7 @@ function renderRosters() {
 
 function fixtureCard(match, bracket = false) {
   const status = Object.hasOwn(STATUS_NAMES, match.status) ? STATUS_NAMES[match.status] : '';
+  const scorecard = match.sport === 'cricket' && ['CR-SF1', 'CR-SF2', 'CR-F'].includes(match.id);
   const side = (key, index) => {
     const entry = match.sides?.[index];
     const winner = match.winner === key;
@@ -230,6 +231,7 @@ function fixtureCard(match, bracket = false) {
       `<div class="fx-sides">${side('a', 0)}<span class="fx-vs">VS</span>${side('b', 1)}</div>`}
     ${bracket && match.references?.length ? `<p class="bracket-source">${match.references.map(escapeText).join(' · ')}</p>` : ''}
     ${match.score ? `<p class="fx-score">${escapeText(match.score)}</p>` : ''}
+    ${scorecard ? `<a class="fx-scorecard" href="cricket/live.html?fixture=${encodeURIComponent(match.id)}" aria-label="Open cricket scorecard for ${escapeText(match.stage)}">Open scorecard <span aria-hidden="true">↗</span></a>` : ''}
   </li>`;
 }
 

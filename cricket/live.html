@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cricket Live Scorecard · MPL Season 03</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="scorecard.css">
+</head>
+<body class="cricket-page live-cricket">
+  <header class="masthead site-masthead">
+    <a class="wordmark" href="../" aria-label="MPL Season 3 home">
+      <span class="wordmark-mark" aria-hidden="true">M<span>/</span>P</span>
+      <span class="wordmark-name">Mindpath<br>Premier League</span>
+    </a>
+    <a class="season-link" href="../#top">Season <span>03</span></a>
+  </header>
+  <main>
+    <div class="cricket-banner">
+      <div class="cricket-wrap cricket-intro">
+        <div>
+          <p class="cricket-kicker" id="live-fixture-name">Cricket</p>
+          <h1 class="section-title">Live <em>scorecard.</em></h1>
+        </div>
+        <a id="live-fixture-back" href="../#fixtures">← Match Centre</a>
+      </div>
+    </div>
+    <div class="cricket-wrap cricket-content">
+      <div class="live-publishing">
+        <p id="live-status" class="cricket-note" role="status">Connecting to the scorecard…</p>
+        <p id="live-updated" class="cricket-note"></p>
+      </div>
+      <div id="live-match" hidden>
+        <header class="match-header">
+          <h2 id="live-match-heading"></h2>
+          <span id="live-phase" class="live-phase"></span>
+        </header>
+        <section class="score-strip" aria-labelledby="live-match-heading">
+          <div class="team-totals" id="live-team-totals"></div>
+          <p class="match-situation" id="live-situation"></p>
+          <p class="live-last-ball" id="live-last-ball" aria-live="polite"></p>
+        </section>
+        <section class="cricket-panel live-innings" aria-labelledby="live-innings-title">
+          <h2 id="live-innings-title">Innings scorecard</h2>
+          <div class="innings-tabs" id="live-innings-tabs" role="group" aria-label="Choose an innings"></div>
+          <div id="live-innings-card"></div>
+        </section>
+        <section class="cricket-panel live-innings" aria-labelledby="live-ball-title">
+          <h2 id="live-ball-title">Ball by ball</h2>
+          <p id="live-ball-team" class="cricket-note"></p>
+          <div id="live-overs"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="live.js"></script>
+</body>
+</html>

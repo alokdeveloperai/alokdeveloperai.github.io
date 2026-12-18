@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Cricket Scoring Test · MPL Season 03</title>
+  <title>Cricket Scorer · MPL Season 03</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
     <div class="cricket-banner">
       <div class="cricket-wrap cricket-intro">
         <div><p id="cricket-format" class="cricket-kicker">Cricket · T10</p><h1 class="section-title">Match <em>scorer.</em></h1></div>
-        <p>Ball-by-ball scores are saved in this browser.</p>
+        <p>Scores update the public scorecard as you enter each ball.</p>
       </div>
     </div>
     <div class="cricket-wrap cricket-content">
@@ -82,6 +82,11 @@
           <div class="team-totals" id="team-totals"></div>
           <p id="match-situation" class="match-situation" aria-live="polite"></p>
         </section>
+        <div class="live-publishing">
+          <p id="live-save-status" class="cricket-note" role="status"></p>
+          <a id="view-live-score" href="live.html" target="_blank" rel="noopener" hidden>Open public scorecard</a>
+          <button id="load-live-score" type="button" hidden>Publish saved scorecard</button>
+        </div>
         <div class="cricket-workspace">
           <section class="cricket-panel scoring-panel" aria-labelledby="scoring-title">
             <div class="scoring-head">

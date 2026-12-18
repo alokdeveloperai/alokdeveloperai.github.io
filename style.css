@@ -1965,6 +1965,10 @@ td.pb-stat.is-sorted { color: var(--ink); font-size: 18px; }
   letter-spacing: .08em;
 }
 .fx-score { margin: .4rem 0 0; font: 700 13px var(--mono); }
+.fx-card:has(.fx-scorecard) { position: relative; }
+.fx-scorecard { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-top: .35rem; color: inherit; font: 700 .76rem var(--mono); text-underline-offset: .23em; }
+.fx-scorecard::after { content: ''; position: absolute; inset: 0; }
+.fx-card:has(.fx-scorecard:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 .fx-card.is-tbd .fx-sides { font: italic 600 1.05rem/1.25 var(--sans); text-transform: none; }
 .fx-card.is-knockout { background: var(--ink); color: var(--paper); }
 .fx-card.is-knockout .fx-stage { border-color: var(--yellow); background: var(--yellow); color: var(--ink); }
