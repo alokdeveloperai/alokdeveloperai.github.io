@@ -67,7 +67,7 @@ declare
   cricket uuid := (select id from public.sports where season_id = s and code = 'cricket');
   ch uuid[] := array(select id from public.entries where sport_id = chess order by id limit 4);
   t uuid[] := array(select id from public.entries where sport_id = tt order by id limit 2);
-  c uuid[] := array(select id from public.entries where sport_id = carrom order by id limit 2);
+  c uuid[] := array(select id from public.entries where sport_id = carrom order by id limit 4);
   cr uuid[] := array(select id from public.entries where sport_id = cricket order by id limit 2);
   pool uuid;
   pool_a uuid;
@@ -78,6 +78,9 @@ declare
   qualifier uuid;
   fixture uuid;
   league_match uuid;
+  carrom_semi_a uuid;
+  carrom_semi_b uuid;
+  carrom_final uuid;
   rev_before bigint;
   other_season uuid;
   win_a jsonb := '{"outcome":"side_a"}';
@@ -179,6 +182,19 @@ begin
   perform pg_temp.require((select winner_side=2 from public.match_results where match_id=fixture),'Carrom tie-break winner is recorded');
   perform pg_temp.require((select bool_and(score_for=score_against) from public.mpl_result_points
     where match_id=fixture),'Carrom tie-break result has zero coin difference');
+
+  carrom_semi_a := pg_temp.save('matches',jsonb_build_object('sport_id',carrom,'code','CA-SF1','stage','semi-final',
+    'match_date','2026-12-18','slots',pg_temp.direct(c[1],c[2])));
+  carrom_semi_b := pg_temp.save('matches',jsonb_build_object('sport_id',carrom,'code','CA-SF2','stage','semi-final',
+    'match_date','2026-12-18','slots',pg_temp.direct(c[3],c[4])));
+  carrom_final := pg_temp.save('matches',jsonb_build_object('sport_id',carrom,'code','CA-F','stage','final',
+    'match_date','2026-12-18','slots',jsonb_build_array(
+      jsonb_build_object('source','winner','side',1,'source_match_id',carrom_semi_a),
+      jsonb_build_object('source','winner','side',2,'source_match_id',carrom_semi_b))));
+  perform pg_temp.confirm(carrom_semi_a,'{"a":2,"b":5}');
+  perform pg_temp.confirm(carrom_semi_b,'{"a":5,"b":2}');
+  perform pg_temp.require((select array_agg(resolved_entry_id order by side) = array[c[1],c[4]]
+    from public.match_slots where match_id=carrom_final),'Carrom semi-final winners advance to a final on the same day');
 
   fixture := pg_temp.save('matches',jsonb_build_object('sport_id',cricket,'code','CR01','stage','league','slots',pg_temp.direct(cr[1],cr[2])));
   perform pg_temp.expect_error(format('select pg_temp.confirm(%L,%L)',fixture,cricket_score),'Configure cricket');
